@@ -5,7 +5,7 @@ function Install-ScoutPackage([string]$Target,[string]$Stage,[string]$HomeDir) {
   $targetPath=[IO.Path]::GetFullPath($Target).TrimEnd('\')
   if(-not (Test-Path -LiteralPath (Join-Path $targetPath 'manifest.json'))) { throw 'Target is not an extension folder' }
   if((Get-Item -LiteralPath $targetPath).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Reparse target refused' }
-  $release=Get-Content -Raw -LiteralPath (Join-Path $Stage 'scout-release.json') | ConvertFrom-Json
+  $release=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $Stage 'scout-release.json') | ConvertFrom-Json
   if($release.format -ne 1) {throw 'Unsupported release format'}
   $allowed=@('manifest.json','research.js','panel.js','content.js','service-worker.js','sidepanel.html','README.md','alibaba-bridge.ps1','qwen-bridge.ps1','Start-Alibaba-Bridge.cmd','Start-Qwen-Bridge.cmd')
   $names=@($release.files | ForEach-Object {$_.path})
@@ -17,15 +17,15 @@ function Install-ScoutPackage([string]$Target,[string]$Stage,[string]$HomeDir) {
     $dest=Join-Path $targetPath $entry.path
     if((Test-Path -LiteralPath $dest) -and ((Get-Item -LiteralPath $dest).Attributes -band [IO.FileAttributes]::ReparsePoint)) {throw 'Reparse file refused'}
   }
-  $old=Get-Content -Raw -LiteralPath (Join-Path $targetPath 'manifest.json') | ConvertFrom-Json
-  $new=Get-Content -Raw -LiteralPath (Join-Path $Stage 'manifest.json') | ConvertFrom-Json
+  $old=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $targetPath 'manifest.json') | ConvertFrom-Json
+  $new=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $Stage 'manifest.json') | ConvertFrom-Json
   if($new.version -ne $release.version) {throw 'Version mismatch'}
   if([version]$new.version -le [version]$old.version) {return 'Already current'}
   foreach($permission in @($new.permissions)) {if($permission -notin @($old.permissions)) {throw 'New permission requires manual installation'}}
   foreach($permission in @($new.host_permissions)) {if($permission -notin @($old.host_permissions)) {throw 'New host permission requires manual installation'}}
   $statePath=Join-Path $HomeDir 'installed.json'
   if(-not (Test-Path -LiteralPath $statePath)) {throw 'Missing baseline; install setup first'}
-  $state=Get-Content -Raw -LiteralPath $statePath | ConvertFrom-Json
+  $state=Get-Content -Raw -Encoding UTF8 -LiteralPath $statePath | ConvertFrom-Json
   foreach($entry in $state.files) {
     if($entry.path -cnotin $allowed) {throw 'Invalid baseline path'}
     $dest=Join-Path $targetPath $entry.path

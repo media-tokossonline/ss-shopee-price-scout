@@ -5,7 +5,7 @@ $homeDir=$PSScriptRoot
 $lock=$null
 try {
   $lock=[IO.File]::Open((Join-Path $homeDir 'update.lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
-  $cfg=Get-Content -Raw -LiteralPath (Join-Path $homeDir 'config.json') | ConvertFrom-Json
+  $cfg=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $homeDir 'config.json') | ConvertFrom-Json
   if($cfg.repo -ne 'media-tokossonline/ss-shopee-price-scout' -or $cfg.branch -ne 'codex/price-scout-0.5.0') {throw 'Unexpected repo/channel'}
   $gh=Join-Path $homeDir 'bin/gh.exe'
   function Read-Api([string]$Endpoint) {
@@ -25,8 +25,8 @@ try {
     [IO.File]::WriteAllBytes((Join-Path $stage $Name),[Convert]::FromBase64String($item.content))
   }
   Download-File 'scout-release.json'
-  $release=Get-Content -Raw -LiteralPath (Join-Path $stage 'scout-release.json') | ConvertFrom-Json
-  $current=Get-Content -Raw -LiteralPath (Join-Path $cfg.target 'manifest.json') | ConvertFrom-Json
+  $release=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $stage 'scout-release.json') | ConvertFrom-Json
+  $current=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $cfg.target 'manifest.json') | ConvertFrom-Json
   if([version]$release.version -le [version]$current.version) {
     [IO.File]::WriteAllText((Join-Path $homeDir 'status.txt'),([DateTime]::Now.ToString('s')+' Already current '+$current.version),[Text.UTF8Encoding]::new($false)); exit 0
   }

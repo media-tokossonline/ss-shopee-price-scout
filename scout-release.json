@@ -2,7 +2,7 @@
   "files": [
     {
       "path": "manifest.json",
-      "sha256": "aec972acd9324b20412415843fdd1861cbad533070b4b41a9986d1ec6de003c9"
+      "sha256": "6a58b1650dfc5a8c516ef266b68c434bda4cc42003f6fe9ea3fedd93fdf6ba3d"
     },
     {
       "path": "research.js",
@@ -26,7 +26,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "f6a1d83e6f514799d8f4aa063f9a58229b9ee9c212e1e677970f99f223238109"
+      "sha256": "79b1f1e0c0859898a01a297fa53e30991724de3e0702aa4199320250ba257d61"
     },
     {
       "path": "alibaba-bridge.ps1",
@@ -45,6 +45,6 @@
       "sha256": "282fcca522fdf1ef23f3be1ecbd9aa9bfafb4bfb85b162158cfdce282d86c317"
     }
   ],
-  "version": "0.5.2",
-  "format": 1
+  "format": 1,
+  "version": "0.5.3"
 }
