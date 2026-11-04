@@ -11,3 +11,5 @@ private/
 *.zip
 .DS_Store
 Thumbs.db
+
+dist/
