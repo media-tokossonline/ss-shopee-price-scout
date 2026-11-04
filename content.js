@@ -66,7 +66,7 @@
     if(!name||!price)return null;
     const image=card.querySelector('img[src],img[data-src]');
     const salesMatch=String(card.innerText||'').match(/([\d.,]+\s*(?:rb|ribu|k|jt|juta)?\+?)\s*terjual/i);
-    return {name:name.slice(0,220),store:getStore(card),price,url:getUrl(card),image:image?.currentSrc||image?.src||image?.getAttribute('data-src')||'',sales:salesMatch?salesMatch[1].trim()+' terjual'+(/30\s*(hari|days)|per bulan|bulan ini/i.test(card.innerText||'')?' · periode tidak boleh dianggap total':''):'',sourcePage:location.href};
+    return {name:name.slice(0,220),store:getStore(card),price,url:getUrl(card),image:image?.currentSrc||image?.src||image?.getAttribute('data-src')||'',sales:salesMatch?salesMatch[1].trim()+' terjual'+(/terjual\s*\/\s*(bln|bulan|mo)/i.test(card.innerText||'')?'/Bln':/30\s*(hari|days)|per bulan|bulan ini/i.test(card.innerText||'')?' · periode tidak boleh dianggap total':''):'',sourcePage:location.href};
   };
   const findCard=(node)=>{
     let el=node instanceof Element?node:node?.parentElement;
@@ -168,17 +168,29 @@
     return out;
   };
   const collectVisibleReviews=()=>{
-    const nodes=[...document.querySelectorAll('[class*="shopee-product-rating__content"],[class*="product-rating__content"]')],items=[],seen=new Set();
+    const selectors='.shopee-product-rating,[data-sqe="review"],[class*="product-rating__main"],[class*="review-item"]';
+    const cards=[...document.querySelectorAll(selectors)],items=[],seen=new Set();
     const productName=(document.querySelector('h1')?.textContent||document.title||'Listing Shopee').trim().slice(0,180);
-    for(const node of nodes){
-      if(!visible(node))continue;
-      const text=String(node.innerText||node.textContent||'').replace(/\s+/g,' ').trim();
-      if(text.length<3||text.length>1200)continue;
-      const key=norm(text);if(seen.has(key))continue;seen.add(key);
-      const card=node.closest('[class*="shopee-product-rating"],[class*="product-rating"]')||node.parentElement;
-      const label=card?.querySelector('[aria-label*="star" i],[aria-label*="bintang" i]')?.getAttribute('aria-label')||'';
-      const match=String(label).match(/[1-5]/);
-      items.push({productName,text:text.slice(0,500),rating:match?Number(match[0]):null});
+    for(const card of cards){
+      if(!visible(card))continue;
+      const content=card.querySelector('[class*="rating__content"],[class*="review-content"],[data-sqe="review-content"]');
+      let text='';
+      if(content)text=String(content.innerText||content.textContent||'');
+      else {
+        const clone=card.cloneNode(true);
+        clone.querySelectorAll('[class*="author"],[class*="avatar"],[class*="rating__time"],[class*="review-time"],[class*="seller"],[class*="response"],[class*="reply"],button,video,img').forEach(x=>x.remove());
+        text=String(clone.innerText||clone.textContent||'');
+      }
+      text=text.split(/Respon Penjual:|Respons Penjual:|Seller Response:/i)[0].replace(/\s+/g,' ').trim();
+      if(text.length<3||text.length>2000)continue;
+      const meta=card.querySelector('[class*="rating__time"],[class*="review-time"]')?.textContent||'';
+      const reviewDate=meta.match(/\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?/)?.[0]||'';
+      const variant=meta.match(/Variasi:\s*(.+)/i)?.[1]?.trim()||'';
+      const key=norm(text)+'|'+reviewDate+'|'+variant;if(seen.has(key))continue;seen.add(key);
+      const stars=card.querySelectorAll('.icon-rating-solid--active,[class*="star--full"] .icon-rating-solid,[class*="star"][class*="filled"]');
+      const label=card.querySelector('[aria-label*="star" i],[aria-label*="bintang" i]')?.getAttribute('aria-label')||'';
+      const rating=label.match(/[1-5]/)?.[0]||(stars.length>=1&&stars.length<=5?stars.length:null);
+      items.push({productName,text:text.slice(0,500),rating:rating?Number(rating):null,reviewDate,variant});
       if(items.length>=30)break;
     }
     return items;
@@ -187,7 +199,7 @@
     if(message?.type==='ss-scout-scan-reviews'){
       if(!/(^|\.)shopee\.co\.id$/i.test(location.hostname)){sendResponse({ok:false,error:'Buka halaman produk Shopee Indonesia dahulu.'});return;}
       const items=collectVisibleReviews();
-      if(!items.length){sendResponse({ok:false,error:'Cuplikan ulasan belum terbaca. Buka listing produk, muat bagian ulasan, lalu coba lagi.'});return;}
+      if(!items.length){sendResponse({ok:false,error:'Ulasan belum terbaca pada markup halaman ini. Refresh tab setelah update ekstensi, buka halaman produk dan scroll ke ulasan. Jangan gunakan halaman pencarian.'});return;}
       sendResponse({ok:true,items,productPage:location.href});return;
     }
     if(message?.type!=='ss-scout-scan-results')return;

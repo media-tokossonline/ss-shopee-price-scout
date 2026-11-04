@@ -4,7 +4,7 @@
   const positive = x => x !== null && x !== '' && Number.isFinite(Number(x)) && Number(x) > 0;
   const norm = x => String(x ?? '').trim().toLocaleLowerCase('id-ID').replace(/\s+/g,' ');
   function totalSold(item) {
-    if (item.salesPeriod === '30d' || /30\s*(hari|days)|per bulan|bulan ini/i.test(item.sales || '')) return null;
+    if (item.salesPeriod === '30d' || /30\s*(hari|days)|per bulan|bulan ini|terjual\s*\/\s*(bln|bulan|mo)/i.test(item.sales || '')) return null;
     const m = String(item.sales || '').trim().match(/^([\d.,]+)\s*(rb|ribu|k|jt|juta)?\+?\s*terjual$/i);
     if (!m) return null;
     const suffix = (m[2] || '').toLowerCase();
@@ -24,5 +24,36 @@
   // Preserve raw records, but never treat a mode choice or old flag as evidence.
   const verified30d = () => false;
   function selected(items) { return items.filter(x => x.included && eligible(x)); }
-  root.ScoutResearch = {totalSold,unitPrice,matched,eligible,tier,verified30d,selected};
+
+  function productKey(value) {
+    try { const u=new URL(value);if(u.protocol!=='https:'||!/(^|\.)shopee\.co\.id$/.test(u.hostname))return '';
+      const m=u.pathname.match(/-i\.(\d+)\.(\d+)/)||u.pathname.match(/\/product\/(\d+)\/(\d+)/);
+      return m?m[1]+'.'+m[2]:u.origin+u.pathname.replace(/\/+$/,'');
+    } catch{return '';}
+  }
+  const sameProduct=(url,urls)=>Boolean(productKey(url))&&urls.some(x=>productKey(x)===productKey(url));
+  function keywords(items) {
+    const seen=new Set(), samples=items.filter(x=>{
+      try{if(new URL(x.sourcePage).searchParams.get('sortBy')!=='sales')return false;}catch{return false;}
+      const key=productKey(x.url)||x.id;if(seen.has(key))return false;seen.add(key);return true;
+    });
+    const stop=new Set('dan dengan untuk yang di ke dari isi jual ready stock stok murah promo diskon gratis free gift original ori official store mall terlaris cod codnya'.split(' '));
+    const map=new Map(),stores=new Set();
+    samples.forEach(x=>{
+      const store=norm(x.store);const known=store&&!/tidak terbaca|listing shopee/.test(store);
+      if(known)stores.add(store);
+      const tokens=norm(x.name).replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(t=>t.length>1&&!stop.has(t)&&!/^\d+$/.test(t));
+      const terms=new Set(tokens);
+      for(let i=0;i<tokens.length-1;i++)terms.add(tokens[i]+' '+tokens[i+1]);
+      terms.forEach(term=>{if(!map.has(term))map.set(term,{term,count:0,shops:new Set()});const entry=map.get(term);entry.count++;if(known)entry.shops.add(store);});
+    });
+    return {count:samples.length,stores:stores.size,words:[...map.values()].filter(x=>x.count>=2).sort((a,b)=>b.count-a.count||b.shops.size-a.shops.size||a.term.localeCompare(b.term)).slice(0,15).map(x=>({term:x.term,count:x.count,stores:x.shops.size}))};
+  }
+  function titleIdeas(seed,words) {
+    const base=String(seed).trim().slice(0,120);
+    const suggestions=words.filter(x=>x.term.includes(' ')&&!norm(base).includes(x.term)).slice(0,2);
+    return [base,...suggestions.map(x=>base+' · [opsional jika sesuai: '+x.term+']')];
+  }
+
+  root.ScoutResearch = {totalSold,unitPrice,matched,eligible,tier,verified30d,selected,productKey,sameProduct,keywords,titleIdeas};
 })(globalThis);

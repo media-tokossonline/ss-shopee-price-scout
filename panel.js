@@ -25,7 +25,7 @@
   };
   const save = () => {
     const q = quantity();
-    state = {...state, marketKeyword:$('marketKeyword').value.trim(), salesViewMode:$('salesViewMode').value, qty:q ?? state.qty, hpp:getNum('hpp'), feePct:getNum('feePct'), fixedCost:Number($('fixedCost').value || 0), ownPrice:getNum('ownPrice'), voucherPct:Number($('voucherPct').value || 0), voucherRp:Number($('voucherRp').value || 0), updatedBy:'panel', updatedAt:Date.now()};
+    state = {...state, titleProduct:$('titleProduct').value.trim(), marketKeyword:$('marketKeyword').value.trim(), qty:q ?? state.qty, hpp:getNum('hpp'), feePct:getNum('feePct'), fixedCost:Number($('fixedCost').value || 0), ownPrice:getNum('ownPrice'), voucherPct:Number($('voucherPct').value || 0), voucherRp:Number($('voucherRp').value || 0), updatedBy:'panel', updatedAt:Date.now()};
     chrome.storage.local.set({scoutState:state});
   };
   const sortedPrices = () => selectedItems().map(x => Number(x.price)).filter(Number.isFinite).sort((a,b)=>a-b);
@@ -79,24 +79,9 @@
     else if(own>p75)$('ownPosition').textContent=`Harga toko Anda ${money(own)} berada di atas rentang umum ${money(p25)}–${money(p75)}.`;
     else $('ownPosition').textContent=`Harga toko Anda ${money(own)} berada dalam rentang umum ${money(p25)}–${money(p75)}.`;
   };
-  const renderStoreSales = () => {
-    const host=$('storeSalesSummary'), raw=selectedItems().filter(x=>R.verified30d(x));
-    const latest=new Map();
-    raw.forEach(x=>{const key=x.url||`${storeLabel(x)}|${norm(x.name)}`;const old=latest.get(key);if(!old||(x.capturedAt||0)>=(old.capturedAt||0))latest.set(key,x);});
-    const items=[...latest.values()];
-    $('storeSalesEmpty').style.display=items.length?'none':'block';host.innerHTML='';
-    if(!items.length){$('salesInsight').textContent='Belum terverifikasi: ekstraksi bukti periode 30 hari bertanggal belum tersedia. Mode Terlaris bukan bukti periode.';return;}
-    const groups=new Map();
-    items.forEach(item=>{const store=storeLabel(item),unit=['pcs','karton'].includes(item.salesUnit)?item.salesUnit:'unit listing',key=`${store}|${unit}`;if(!groups.has(key))groups.set(key,{store,unit,total:0,items:[]});const g=groups.get(key);g.total+=Number(item.sales30d);g.items.push(item);});
-    const rows=[...groups.values()].sort((a,b)=>b.total-a.total).slice(0,12);
-    host.innerHTML=rows.map(g=>{const best=g.items.slice().sort((a,b)=>Number(b.sales30d)-Number(a.sales30d))[0];return `<div class="sale-row"><b>${esc(g.store)} · ${esc(g.unit)}</b><small>${countLabel(g.total)} terjual 30 hari pada ${g.items.length} listing</small><small>Terlaris: ${esc(best.name)} · ${countLabel(best.sales30d)} ${esc(g.unit)} · harga ${money(best.price)}</small></div>`;}).join('');
-    const best=items.slice().sort((a,b)=>Number(b.sales30d)-Number(a.sales30d))[0], median=quantile(sortedPrices(),.5);
-    let position='';if(median!==null)position=Number(best.price)<median?'di bawah':Number(best.price)>median?'di atas':'setara dengan';
-    $('salesInsight').textContent=`Listing dengan angka tertinggi: ${best.name} — ${countLabel(best.sales30d)} ${best.salesUnit||'unit listing'} dalam 30 hari pada harga ${money(best.price)}${position?`; harganya ${position} median sampel ${money(median)}`:''}. Ini menunjukkan asosiasi harga-volume, bukan membuktikan penyebab laku.`;
-  };
   const renderReviewSummary = () => {
     const urls=new Set(selectedItems().map(x=>x.url));
-    const reviews=(Array.isArray(state.reviewItems)?state.reviewItems:[]).filter(x=>norm(x.researchKeyword)===norm($('marketKeyword').value)&&x.productPage&&urls.has(x.productPage));
+    const reviews=(Array.isArray(state.reviewItems)?state.reviewItems:[]).filter(x=>norm(x.researchKeyword)===norm($('marketKeyword').value)&&x.productPage);
     const ratings=reviews.map(x=>Number(x.rating)).filter(x=>Number.isFinite(x)&&x>=1&&x<=5),avg=ratings.length?ratings.reduce((a,b)=>a+b,0)/ratings.length:null;
     const product=/desain|warna|shade|bentuk|ukuran|aroma|wangi|tekstur|formula|aplikator|kualitas|isi produk/i;
     const service=/seller|penjual|admin|respon|respons|chat|ramah|pelayanan|layanan|refund|retur|komplain/i;
@@ -105,7 +90,7 @@
     $('reviewCount').textContent=String(reviews.length);$('reviewRating').textContent=avg===null?'—':`${avg.toFixed(1)} / 5`;
     $('reviewDesignCount').textContent=String(mentions(product));$('reviewServiceCount').textContent=String(reviews.filter(x=>service.test(x.text||'')||delivery.test(x.text||'')).length);
     $('reviewSummary').textContent=reviews.length?`${ratings.length} ulasan memiliki rating terbaca; ${ratings.filter(x=>x>=4).length} memberi 4–5 bintang dan ${ratings.filter(x=>x<=2).length} memberi 1–2 bintang. Tema disebut: produk/desain ${mentions(product)}, layanan penjual ${mentions(service)}, pengiriman/kemasan ${mentions(delivery)}. Ini hitungan kata dan rating pada ulasan yang tertangkap, bukan rating toko resmi. Reputasi toko resmi: belum tersedia; sinyal layanan berikut hanya berasal dari ulasan produk terpilih.`:'Belum ada ulasan tertangkap. Sinyal dari ulasan adalah bahan evaluasi, bukan skor operasional resmi toko.';
-    $('reviewList').innerHTML=reviews.slice(-30).reverse().map(x=>`<div class="sale-row"><b>${esc(x.productName||'Ulasan listing Shopee')}</b><small>${x.rating?`${esc(x.rating)} / 5 · `:''}${esc(x.collectedAt?new Date(x.collectedAt).toLocaleDateString('id-ID'):'')}</small><small>${esc(x.text)}</small></div>`).join('');
+    $('reviewList').innerHTML=reviews.slice(-30).reverse().map(x=>`<div class="sale-row"><b>${esc(x.productName||'Ulasan listing Shopee')}</b><small>${x.rating?`${esc(x.rating)} / 5 · `:''}${esc(x.collectedAt?new Date(x.collectedAt).toLocaleDateString('id-ID'):'')}</small><small>${esc(x.text)}</small><small>Tanggal ulasan: ${esc(x.reviewDate||'tidak terbaca')} · Varian: ${esc(x.variant||'tidak terbaca')}</small></div>`).join('');
   };
   const ALIBABA_BRIDGE='http://127.0.0.1:38127';
   let alibabaInfo=null;
@@ -148,7 +133,7 @@
     const keyword=$('marketKeyword').value.trim();
     const items=selectedItems();
     const urls=new Set(items.map(x=>x.url));
-    const reviews=(Array.isArray(state.reviewItems)?state.reviewItems:[]).filter(x=>norm(x.researchKeyword)===norm(keyword)&&urls.has(x.productPage)&&String(x.text||'').trim()).slice(0,30);
+    const reviews=(Array.isArray(state.reviewItems)?state.reviewItems:[]).filter(x=>norm(x.researchKeyword)===norm(keyword)&&R.sameProduct(x.productPage,[...urls])&&String(x.text||'').trim()).slice(0,30);
     if(!keyword){status.textContent='Masukkan kata kunci riset dahulu.';return;}
     if(!items.length&&!reviews.length){status.textContent='Pilih minimal satu listing cocok; belum ada ulasan lokal untuk dianalisis.';return;}
     const prices=items.map(x=>Number(x.price)).filter(x=>Number.isFinite(x)&&x>0).sort((a,b)=>a-b);
@@ -183,9 +168,22 @@
       const id=box.dataset.include; state.marketItems=(state.marketItems||[]).map(x=>x.id===id?{...x,included:box.checked}:x); save(); render();
     }));
   };
-  const render = () => { renderList(); renderStats(); renderStoreSales(); renderReviewSummary(); };
+
+  const renderKeywords = () => {
+    const data=R.keywords((state.marketItems||[]).filter(x=>norm(x.researchKeyword)===norm($('marketKeyword').value)));
+    $('keywordSummary').textContent=data.count
+      ? `Pola dari ${data.count} judul listing tertangkap pada pencarian sortBy=sales, ${data.stores} toko terbaca. Bukan volume pencarian atau bukti toko top seller resmi.`
+      : 'Ambil hasil pencarian Terlaris untuk melihat pola kata judul. Ini memakai judul yang tertangkap, terpisah dari sampel statistik harga.';
+    $('keywordList').innerHTML=data.words.map(x=>`<div class="sale-row"><b>${esc(x.term)}</b><small>${x.count} dari ${data.count} listing · ${x.stores} toko terbaca</small></div>`).join('');
+    const seed=$('titleProduct').value.trim();
+    $('titleIdeas').textContent=seed
+      ? R.titleIdeas(seed,data.words).join('\n')
+      : 'Isi nama produk Anda untuk membuat draf judul. Spesifikasi dan klaim harus sesuai barang sendiri.';
+  };
+
+  const render = () => { renderList(); renderStats(); renderKeywords(); renderReviewSummary(); };
   const hydrate = () => {
-    ['marketKeyword','hpp','feePct','fixedCost','ownPrice','voucherPct','voucherRp'].forEach(id=>{if($(id))$(id).value=state[id]??'';});
+    ['titleProduct','marketKeyword','hpp','feePct','fixedCost','ownPrice','voucherPct','voucherRp'].forEach(id=>{if($(id))$(id).value=state[id]??'';});
     render();
   };
   $('analyzeAlibaba').addEventListener('click',runAlibabaAnalysis);
@@ -199,7 +197,7 @@
         if(chrome.runtime.lastError){$('reviewStatus').textContent='Buka/refresh halaman produk Shopee, scroll ke ulasan, lalu coba lagi.';return;}
         if(!response?.ok){$('reviewStatus').textContent=response?.error||'Ulasan yang terlihat tidak terbaca.';return;}
         const term=norm(keyword), current=Array.isArray(state.reviewItems)?state.reviewItems:[], map=new Map(current.map(x=>[x.id,x]));
-        const incoming=response.items.map(x=>{const text=String(x.text||'').slice(0,500),productName=String(x.productName||'').slice(0,180),id=`${term}|${norm(productName)}|${norm(text)}`;return {id,researchKeyword:keyword,productName,text,rating:x.rating??null,productPage:response.productPage||'',collectedAt:Date.now()};});
+        const incoming=response.items.map(x=>{const text=String(x.text||'').slice(0,500),productName=String(x.productName||'').slice(0,180),id=`${term}|${R.productKey(response.productPage)}|${norm(text)}|${x.reviewDate||''}|${x.variant||''}`;return {id,researchKeyword:keyword,productName,text,rating:x.rating??null,productPage:response.productPage||'',reviewDate:x.reviewDate||'',variant:x.variant||'',collectedAt:Date.now()};});
         incoming.forEach(x=>map.set(x.id,x));state.reviewItems=[...map.values()];save();render();$('reviewStatus').textContent=`${incoming.length} cuplikan ulasan disimpan lokal. Nama akun tidak disimpan.`;
       });
     });
@@ -207,7 +205,7 @@
   $('checkAlibaba').addEventListener('click',checkAlibaba);
   $('openSearch').addEventListener('click',()=>{
     const keyword=$('marketKeyword').value.trim(); if(!keyword){$('captureStatus').textContent='Masukkan kata kunci produk dahulu.';return;}
-    save(); chrome.tabs.create({url:`https://shopee.co.id/search?keyword=${encodeURIComponent(keyword)}`});
+    save(); chrome.tabs.create({url:`https://shopee.co.id/search?keyword=${encodeURIComponent(keyword)}&page=0&sortBy=sales`});
     $('captureStatus').textContent='Pencarian dibuka. Tunggu hasil Shopee tampil, lalu klik “Ambil hasil yang terlihat”.';
   });
   $('captureResults').addEventListener('click',()=>{
@@ -225,7 +223,7 @@
         const existing=new Map(current.map(x=>[x.id,x]));
         incoming.forEach(x=>{const old=existing.get(x.id);existing.set(x.id,old?{...old,...x,included:Boolean(old.included),matchConfirmed:false}:x);});
         state.marketItems=[...existing.values()]; save(); render();
-        $('captureStatus').textContent=`Terbaca ${incoming.length} listing dari halaman ini. Centang yang identik agar masuk statistik.`;
+        $('captureStatus').textContent=`Terbaca ${incoming.length} listing dari halaman ini. Pilih semua untuk statistik listing yang total terjualnya lolos. Label Terjual/Bln hanya dipakai sebagai sumber judul, tidak dianggap total terjual.`;
       });
     });
   });

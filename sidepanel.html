@@ -20,10 +20,10 @@
   <section class="card">
     <h2>1 · Cari produk & ambil data</h2><p class="sub">Masukkan kata kunci → klik Cari di Shopee → setelah hasil terbuka, klik Ambil hasil yang terlihat.</p>
     <div class="field"><label for="marketKeyword">Kata kunci produk</label><input id="marketKeyword" placeholder="Contoh: PI 100 kartonan"></div>
-    <div class="field" style="margin-top:7px"><label for="salesViewMode">Jenis halaman untuk data penjualan</label><select id="salesViewMode"><option value="general">Hasil pencarian / halaman biasa · periode tidak diketahui</option><option value="storeTop30d">Etalase toko → Terlaris · periode belum terverifikasi</option></select></div>
+
     <div class="actions"><button class="btn primary" id="openSearch">Cari di Shopee</button><button class="btn" id="captureResults">Ambil hasil yang terlihat</button></div>
     <div class="status" id="captureStatus" aria-live="polite"></div>
-    <div class="hint">Mode Terlaris tidak membuktikan periode 30 hari. Ekstraksi bukti periode bertanggal belum tersedia.</div>
+
   </section>
   <section class="card">
     <h2>2 · Listing hasil riset</h2>
@@ -50,23 +50,25 @@
     <div class="hint">Cara pakai: ambil listing, tandai sampel yang sebanding (atau ambil ulasan), tekan “Periksa koneksi & daftar model”, pilih model, lalu tekan “Analisis sampel” dan setujui konfirmasi. Jika tombol abu-abu, koneksi atau kuota gratis belum lolos. Jangan aktifkan billing berbayar.</div>
     <div class="field" style="margin-top:7px"><label for="alibabaModel">Model teks</label><select id="alibabaModel"><option value="">Katalog belum dimuat</option></select></div>
     <div class="actions"><button class="btn primary" id="analyzeAlibaba" disabled>Analisis sampel</button><button class="btn" id="checkAlibaba">Periksa koneksi & daftar model</button></div>
-    <div class="status" id="alibabaStatus" aria-live="polite">Sedang memeriksa bridge Alibaba, kuota gratis, dan katalog model…</div>
+    <div class="status" id="alibabaStatus" aria-live="polite">Belum diperiksa. Klik Periksa koneksi bila ingin memakai AI.</div>
     <div class="hint" id="alibabaResult" aria-live="polite"></div>
   </details>
   <section class="card">
-    <h2>4 · Terlaris 30 hari per etalase</h2>
-    <p class="sub">Menjumlahkan listing yang sudah dicentang dan memiliki angka Terlaris 30 hari. Satuan dipisah agar pcs tidak tercampur dengan karton.</p>
-    <div id="storeSalesSummary" class="product-list"></div>
-    <div id="storeSalesEmpty" class="empty">Belum terverifikasi: pengambilan bukti periode 30 hari bertanggal belum tersedia.</div>
-    <div id="salesInsight" class="hint">Setelah data tersedia, ringkasan akan menunjukkan produk terlaris, jumlah yang tercatat, harga, dan posisinya terhadap median harga sampel.</div>
+    <h2>4 · Kata kunci dan ide judul</h2>
+    <p class="sub">Pola kata pada judul hasil pencarian Terlaris yang tertangkap, dihitung lokal dan terpisah dari pemilihan sampel harga. Bukan data volume pencarian. Toko yang namanya tidak terbaca tidak dihitung sebagai toko unik.</p>
+    <div id="keywordSummary" class="hint"></div>
+    <div id="keywordList" class="product-list"></div>
+    <div class="field"><label for="titleProduct">Nama produk Anda (untuk draf judul)</label><input id="titleProduct" placeholder="Contoh: Glad2Glow Skin Tint"></div>
+    <div id="titleIdeas" class="hint" style="white-space:pre-wrap"></div>
+    <p class="hint">Kata rekomendasi adalah kandidat untuk ditinjau. Jangan menyalin merek pesaing, ukuran, klaim original/BPOM, atau manfaat yang tidak sesuai produk Anda.</p>
   </section>
   <section class="card">
     <h2>5 · Ulasan pelanggan & service signal</h2>
-    <p class="sub">Reputasi toko resmi belum tersedia. Hanya ulasan dengan URL listing yang dipilih dan layak yang diringkas; ulasan lama tanpa sumber tetap tersimpan tetapi tidak dianalisis. Buka listing bestseller, scroll ke ulasan yang tampil, lalu ambil cuplikannya. Nama akun tidak disimpan; tema produk/desain, pengiriman, dan layanan diringkas dari teks yang terlihat.</p>
+    <p class="sub">Reputasi toko resmi belum tersedia. Cuplikan yang berhasil diambil ditampilkan dengan sumber produk. Analisis AI hanya memakai ulasan dari listing terpilih; ulasan lama tanpa sumber tetap tersimpan. Buka listing bestseller, scroll ke ulasan yang tampil, lalu ambil cuplikannya. Nama akun tidak disimpan; tema produk/desain, pengiriman, dan layanan diringkas dari teks yang terlihat.</p>
     <div class="actions"><button class="btn primary" id="captureReviews">Ambil ulasan yang tampil</button><span class="status" id="reviewStatus" aria-live="polite"></span></div>
     <div class="stats">
       <div class="stat"><span>Cuplikan ulasan</span><b id="reviewCount">0</b></div>
-      <div class="stat"><span>Bintang ulasan produk terpilih</span><b id="reviewRating">—</b></div>
+      <div class="stat"><span>Bintang cuplikan produk</span><b id="reviewRating">—</b></div>
       <div class="stat"><span>Produk/desain disebut</span><b id="reviewDesignCount">0</b></div>
       <div class="stat"><span>Sinyal layanan dari ulasan produk</span><b id="reviewServiceCount">0</b></div>
     </div>

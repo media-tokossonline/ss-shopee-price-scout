@@ -1,20 +1,22 @@
 {
+  "format": 1,
+  "version": "0.6.0",
   "files": [
     {
       "path": "manifest.json",
-      "sha256": "6a58b1650dfc5a8c516ef266b68c434bda4cc42003f6fe9ea3fedd93fdf6ba3d"
+      "sha256": "be5aa24cf22f324a1a8dd8d9d146d0d65cc1fbddbf55514bbd50ead75fc1f427"
     },
     {
       "path": "research.js",
-      "sha256": "9aaac49d667e78468c1807ea5eabbd6b9325139b5d1670d5665bdba6a34c0a53"
+      "sha256": "8bcd60183b989612cda8b63008dd58a3f5c5f3271942744d7fd13370bc737ac1"
     },
     {
       "path": "panel.js",
-      "sha256": "62605be1db8ea40fb57b4221e6f137af34e1dd8d2f438a386d2ba72988d47f02"
+      "sha256": "5010aacb7e13b82566e829af409b862c258b60392aeb1f433ecb600af807debd"
     },
     {
       "path": "content.js",
-      "sha256": "92b080e42a897e9bb5d96ee5c31133de727371873636fbb7979ff02b1a9337ba"
+      "sha256": "efe78652a3c37dc0c8cc702a87b6b2165844903a5f822079d08eab33a825da55"
     },
     {
       "path": "service-worker.js",
@@ -22,11 +24,11 @@
     },
     {
       "path": "sidepanel.html",
-      "sha256": "5473f7727367e33e6d02f3a22ae85d1da8fd0a6f84ff0d9862cfd8a92a7edaec"
+      "sha256": "0c52ac3224a13fb5f16b1102c7ba96b4861d7b5fa4c32b9d08c44edc7ee31070"
     },
     {
       "path": "README.md",
-      "sha256": "79b1f1e0c0859898a01a297fa53e30991724de3e0702aa4199320250ba257d61"
+      "sha256": "920276032f78da1a565532e7615c46b1d0c6c7b805a25bc9573b920433dbbc5c"
     },
     {
       "path": "alibaba-bridge.ps1",
@@ -44,7 +46,5 @@
       "path": "Start-Qwen-Bridge.cmd",
       "sha256": "282fcca522fdf1ef23f3be1ecbd9aa9bfafb4bfb85b162158cfdce282d86c317"
     }
-  ],
-  "format": 1,
-  "version": "0.5.3"
+  ]
 }
