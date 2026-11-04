@@ -27,14 +27,14 @@
   </section>
   <section class="card">
     <h2>2 · Listing hasil riset</h2>
-    <p class="sub">Sampel wajib total terjual ≥500, prioritas ≥1.000. Isi target, produk/varian, isi dan harga paket terverifikasi; konfirmasikan kecocokan sebelum memilih.</p>
+    <p class="sub">Daftar menampilkan listing dengan total terjual ≥500, prioritas ≥1.000. Klik Pilih semua untuk memasukkan seluruh daftar ke statistik; batal pilih listing yang tidak sesuai.</p>
     <div class="actions"><button class="btn primary" id="includeAll">Pilih semua</button><button class="btn" id="excludeAll">Batal pilih semua</button><button class="btn" id="clearCurrent">Hapus hasil kata kunci ini</button></div>
-    <div class="field"><label for="comparisonTarget">Target produk + varian (teks harus sama pada listing yang dibandingkan)</label><input id="comparisonTarget" placeholder="Contoh: PI 100 · bening · ukuran 100"></div><div id="marketList" class="product-list"></div>
+    <div id="marketList" class="product-list"></div>
     <div id="emptyList" class="empty">Belum ada hasil. Cari produk di Shopee, lalu klik “Ambil hasil yang terlihat”.</div>
   </section>
   <section class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>3 · Sebaran harga per pcs</h2><span id="sampleBadge" class="tag warn">0 sampel cocok</span></div>
-    <p class="sub">Harga dinormalisasi per pcs dari listing layak yang cocok target dan dicentang pada langkah 2. Rentang umum P25–P75 adalah 50% tengah sampel; mean, median, rentang penuh, dan histogram melengkapi gambaran pasar.</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>3 · Sebaran harga listing</h2><span id="sampleBadge" class="tag warn">0 sampel cocok</span></div>
+    <p class="sub">Harga langsung dari semua listing yang dipilih pada langkah 2, tanpa konversi satuan. Rentang umum P25–P75 adalah 50% tengah sampel; mean, median, rentang penuh, dan histogram melengkapi gambaran pasar.</p>
     <div class="stats">
       <div class="stat primary-stat"><span>Rentang umum (P25–P75)</span><b id="typicalRange">—</b></div>
       <div class="stat"><span>Rata-rata harga</span><b id="meanPrice">—</b></div>
@@ -73,21 +73,21 @@
     <div id="reviewSummary" class="hint">Belum ada ulasan tertangkap. Sinyal dari ulasan adalah bahan evaluasi, bukan skor operasional resmi toko.</div>
     <div id="reviewList" class="product-list"></div>
   </section>
-  <details class="card">
-    <summary>Simulasi HPP / profit opsional</summary>
-    <p class="sub">Jumlah isi bebas berupa bilangan bulat pcs. Jika HPP belum diketahui, hasilnya batas HPP impas per pcs—bukan estimasi biaya produksi aktual.</p>
+  <details class="card" open>
+    <summary>HPP dan simulasi profit</summary>
+    <p class="sub">Masukkan HPP sekali untuk barang yang diriset. Gunakan satuan yang sama dengan harga listing; konversi karton/pak Anda kelola sendiri.</p>
     <div class="grid">
-      <div class="field"><label for="qty">Jumlah isi (pcs)</label><input id="qty" type="number" min="1" step="1" value="1" list="packSizes"></div>
-      <div class="field"><label for="hpp">HPP / pcs (Rp, opsional)</label><input id="hpp" type="number" min="0" step="1" placeholder="Kosong jika belum tahu"></div>
-      <div class="field"><label for="feeLow">Beban rendah (%)</label><input id="feeLow" type="number" min="0" max="99" step=".1" value="28"></div>
-      <div class="field"><label for="feeHigh">Beban tinggi (%)</label><input id="feeHigh" type="number" min="0" max="99" step=".1" value="30"></div>
+      
+      <div class="field"><label for="hpp">HPP barang (Rp)</label><input id="hpp" type="number" min="0" step="1" placeholder="Masukkan HPP sekali"></div>
+      <div class="field"><label for="feePct">Fee Shopee (%)</label><input id="feePct" type="number" min="0" max="99" step=".1" value="28"></div>
+      
       <div class="field"><label for="fixedCost">Biaya tetap / pesanan (Rp)</label><input id="fixedCost" type="number" min="0" step="1" value="0"></div>
       <div class="field"><label for="ownPrice">Harga toko Anda (Rp, opsional)</label><input id="ownPrice" type="number" min="0" step="1" placeholder="Bandingkan etalase Anda"></div>
       <div class="field"><label for="voucherPct">Voucher toko (%)</label><input id="voucherPct" type="number" min="0" max="100" step=".1" value="0"></div>
       <div class="field"><label for="voucherRp">Voucher toko (Rp)</label><input id="voucherRp" type="number" min="0" step="1" value="0"></div>
     </div>
     <div id="estimate"></div><div class="hint" id="ownPosition"></div>
-    <div class="hint">Beban 28–30% adalah asumsi awal Anda, bukan tarif Shopee terverifikasi. Simulasi memakai harga rata-rata sampel cocok dan rumus margin Cek Margin yang tersedia.</div>
+    <div class="hint">Fee default 28% sesuai pengaturan Anda dan dapat diubah. Simulasi memakai harga rata-rata sampel cocok dan rumus margin Cek Margin yang tersedia.</div>
   </details>
   <div class="card formula"><b>Makna angka:</b> histogram menunjukkan jumlah listing pada kelompok harga; rata-rata adalah mean aritmetika; median adalah harga tengah; P25–P75 memuat 50% tengah sampel. Ini ringkasan empiris dan tidak mengasumsikan distribusi normal.</div>
   <div class="foot">Sumber data hanya kartu yang terbaca pada Shopee yang dibuka. Angka 30 hari belum terverifikasi; tidak ada akses API Shopee Seller, inventaris/HPP toko, atau penjualan per variasi. Semua data tersimpan lokal.</div>

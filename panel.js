@@ -2,15 +2,15 @@
   'use strict';
   const R = globalThis.ScoutResearch;
   const $ = (id) => document.getElementById(id);
-  const defaults = {marketKeyword:'',salesViewMode:'general',qty:1,hpp:null,feeLow:28,feeHigh:30,fixedCost:0,ownPrice:null,voucherPct:0,voucherRp:0,marketItems:[],reviewItems:[]};
+  const defaults = {marketKeyword:'',salesViewMode:'general',qty:1,hpp:null,feePct:28,feeLow:28,feeHigh:30,fixedCost:0,ownPrice:null,voucherPct:0,voucherRp:0,marketItems:[],reviewItems:[]};
   let state = {...defaults};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm = (s) => String(s ?? '').trim().toLocaleLowerCase('id-ID').replace(/\s+/g,' ');
   const money = (n) => Number.isFinite(Number(n)) ? 'Rp ' + Math.round(Number(n)).toLocaleString('id-ID') : '—';
-  const getNum = (id) => { const v = $(id).value.trim(); return v === '' ? null : Number(v); };
-  const quantity = () => { const q = Number($('qty').value); return Number.isInteger(q) && q > 0 ? q : null; };
-  const currentItems = () => (Array.isArray(state.marketItems) ? state.marketItems : []).filter(x => norm(x.researchKeyword) === norm($('marketKeyword').value));
-  const selectedItems = () => R.selected(currentItems(), $('comparisonTarget').value);
+  const getNum = (id) => { const v = String($(id).value).trim(); return v === '' ? null : Number(v); };
+  const quantity = () => 1;
+  const currentItems = () => (Array.isArray(state.marketItems) ? state.marketItems : []).filter(x => norm(x.researchKeyword) === norm($('marketKeyword').value) && R.eligible(x));
+  const selectedItems = () => R.selected(currentItems());
   const parseSoldCount = (value) => {
     const m=String(value??'').match(/([\d.,]+)\s*(rb|ribu|k|jt|juta)?/i); if(!m)return null;
     const suffix=(m[2]||'').toLowerCase();
@@ -25,10 +25,10 @@
   };
   const save = () => {
     const q = quantity();
-    state = {...state, comparisonTarget:$('comparisonTarget').value.trim(), marketKeyword:$('marketKeyword').value.trim(), salesViewMode:$('salesViewMode').value, qty:q ?? state.qty, hpp:getNum('hpp'), feeLow:Number($('feeLow').value || 0), feeHigh:Number($('feeHigh').value || 0), fixedCost:Number($('fixedCost').value || 0), ownPrice:getNum('ownPrice'), voucherPct:Number($('voucherPct').value || 0), voucherRp:Number($('voucherRp').value || 0), updatedBy:'panel', updatedAt:Date.now()};
+    state = {...state, marketKeyword:$('marketKeyword').value.trim(), salesViewMode:$('salesViewMode').value, qty:q ?? state.qty, hpp:getNum('hpp'), feePct:getNum('feePct'), fixedCost:Number($('fixedCost').value || 0), ownPrice:getNum('ownPrice'), voucherPct:Number($('voucherPct').value || 0), voucherRp:Number($('voucherRp').value || 0), updatedBy:'panel', updatedAt:Date.now()};
     chrome.storage.local.set({scoutState:state});
   };
-  const sortedPrices = () => selectedItems().map(x => R.unitPrice(x)).filter(Number.isFinite).sort((a,b)=>a-b);
+  const sortedPrices = () => selectedItems().map(x => Number(x.price)).filter(Number.isFinite).sort((a,b)=>a-b);
   const quantile = (values,p) => {
     if (!values.length) return null;
     const pos = (values.length - 1) * p, lo = Math.floor(pos), hi = Math.ceil(pos);
@@ -57,21 +57,21 @@
     $('fullRange').textContent=prices.length?`${money(prices[0])} – ${money(prices[prices.length-1])}`:'—';
     renderDistribution(prices);
     $('distributionNote').textContent=prices.length<2?'Tandai listing yang benar-benar sama. Dengan sampel di bawah 2 listing, rentang sebaran belum bermakna.':`Berdasarkan ${prices.length} listing yang Anda tandai cocok. P25–P75 menunjukkan separuh tengah sampel; bukan jaminan harga seluruh pasar.`;
-    renderEstimate(selectedItems().map(x=>R.unitPrice(x)*quantity()).sort((a,b)=>a-b));
+    renderEstimate(selectedItems().map(x=>Number(x.price)*quantity()).sort((a,b)=>a-b));
   };
   const renderEstimate = (prices) => {
     const q=quantity(), hpp=getNum('hpp'), own=getNum('ownPrice');
     const mean=prices.length?prices.reduce((a,b)=>a+b,0)/prices.length:null;
-    const lowFee=Math.max(0,Math.min(99,Math.min(Number($('feeLow').value||0),Number($('feeHigh').value||0))));
-    const highFee=Math.max(0,Math.min(99,Math.max(Number($('feeLow').value||0),Number($('feeHigh').value||0))));
+    const fee=getNum('feePct');
     const voucherPct=Math.max(0,Math.min(100,Number($('voucherPct').value||0))), voucherRp=Math.max(0,Number($('voucherRp').value||0)), fixed=Math.max(0,Number($('fixedCost').value||0));
-    if(!q){$('estimate').textContent='Jumlah isi harus bilangan bulat minimal 1 pcs.';}
-    else if(mean===null){$('estimate').textContent='Tandai listing cocok untuk menghitung simulasi dari harga rata-rata.';}
+    if(fee===null||!Number.isFinite(fee)||fee<0||fee>100){$('estimate').textContent='Fee harus angka 0–100%.';}
+    else if(mean===null){$('estimate').textContent='Pilih listing untuk menghitung simulasi.';}
+    else if(hpp===null){$('estimate').textContent='Masukkan HPP sekali, sesuai satuan harga listing yang Anda bandingkan.';}
+    else if(!Number.isFinite(hpp)||hpp<0){$('estimate').textContent='HPP harus angka minimal 0.';}
     else {
       const paid=Math.max(0,mean*(1-voucherPct/100)-voucherRp);
-      const netLow=paid*(1-highFee/100)-fixed, netHigh=paid*(1-lowFee/100)-fixed;
-      if(hpp===null||hpp<0)$('estimate').textContent=`Batas HPP impas / pcs pada harga rata-rata: ${money(netLow/q)} – ${money(netHigh/q)}.`;
-      else {const cost=hpp*q;$('estimate').textContent=`Estimasi profit / pesanan pada rata-rata: ${money(netLow-cost)} – ${money(netHigh-cost)} (HPP ${money(hpp)} × ${q} pcs).`;}
+      const profit=paid*(1-fee/100)-fixed-hpp;
+      $('estimate').textContent=`Estimasi profit pada harga rata-rata: ${money(profit)} (HPP ${money(hpp)}, fee ${fee}%).`;
     }
     const p25=prices.length?quantile(prices,.25):null,p75=prices.length?quantile(prices,.75):null;
     if(own===null||own<=0||p25===null){$('ownPosition').textContent='';}
@@ -151,12 +151,12 @@
     const reviews=(Array.isArray(state.reviewItems)?state.reviewItems:[]).filter(x=>norm(x.researchKeyword)===norm(keyword)&&urls.has(x.productPage)&&String(x.text||'').trim()).slice(0,30);
     if(!keyword){status.textContent='Masukkan kata kunci riset dahulu.';return;}
     if(!items.length&&!reviews.length){status.textContent='Pilih minimal satu listing cocok; belum ada ulasan lokal untuk dianalisis.';return;}
-    const prices=items.map(x=>R.unitPrice(x)).filter(x=>Number.isFinite(x)&&x>0).sort((a,b)=>a-b);
+    const prices=items.map(x=>Number(x.price)).filter(x=>Number.isFinite(x)&&x>0).sort((a,b)=>a-b);
     const stats=prices.length?{count:prices.length,mean:prices.reduce((a,b)=>a+b,0)/prices.length,median:quantile(prices,.5),p25:quantile(prices,.25),p75:quantile(prices,.75)}:{count:0,mean:null,median:null,p25:null,p75:null};
     const model=$('alibabaModel').value;
     if(!window.confirm(`Kirim sampel listing/ulasan terpilih ke Alibaba Model Studio (${model})? HPP, fee, voucher, dan harga toko sendiri tidak dikirim. Free Quota Only aktif; jika kuota habis, provider harus menolak request tanpa fallback berbayar.`))return;
     button.disabled=true;result.textContent='';status.textContent=`Mengirim sampel terpilih ke ${model}…`;
-    const payload={model,keyword,stats:{...stats,priceBasis:'per-pcs'},listings:items.slice(0,60).map(x=>({title:x.name,store:x.store,price:x.comparisonPrice,qty:x.comparisonQty,variant:x.comparisonVariant,sales:x.sales,salesPeriod:'unknown',sales30d:null})),reviews:reviews.map(x=>({productName:x.productName,rating:x.rating,text:String(x.text).slice(0,400)}))};
+    const payload={model,keyword,stats:{...stats,priceBasis:'listing'},listings:items.slice(0,60).map(x=>({title:x.name,store:x.store,price:x.price,sales:x.sales,salesPeriod:'unknown',sales30d:null})),reviews:reviews.map(x=>({productName:x.productName,rating:x.rating,text:String(x.text).slice(0,400)}))};
     try {
       const response=await fetch(`${ALIBABA_BRIDGE}/analyze`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const data=await response.json();
@@ -177,21 +177,15 @@
     $('excludeAll').disabled=!items.some(x=>x.included);
     $('marketList').innerHTML=items.slice().sort((a,b)=>R.tier(b)-R.tier(a)||(b.capturedAt||0)-(a.capturedAt||0)).map(item=>{
       const url=safeProductUrl(item.url)?`<a href="${esc(item.url)}" target="_blank" rel="noopener">Buka listing ↗</a>`:'';
-      return `<article class="item"><div><b>${esc(item.name||'Listing Shopee')}</b><small>${esc(item.store||'Penjual tidak terbaca')} · ${money(item.price)}${item.sales?' · Label terjual: '+esc(item.sales):''}</small><small>Halaman sumber: ${esc(item.sourcePage||'Shopee')}</small><small>Total terjual: ${R.totalSold(item)===null?'belum terverifikasi':countLabel(R.totalSold(item))} · ${R.tier(item)===2?'prioritas ≥1.000':R.tier(item)===1?'lolos ≥500':'belum layak sampel'}. Penjualan 30 hari: belum terverifikasi.</small><div class="sale-controls"><label>Produk + varian setara<input data-edit="comparisonVariant" data-id="${esc(item.id)}" value="${esc(item.comparisonVariant||'')}"></label><label>Isi (pcs)<input type="number" min="1" step="1" data-edit="comparisonQty" data-id="${esc(item.id)}" value="${esc(item.comparisonQty??'')}"></label><label>Harga varian/paket (Rp)<input type="number" min="1" data-edit="comparisonPrice" data-id="${esc(item.id)}" value="${esc(item.comparisonPrice??'')}"></label></div><small>Harga satuan: ${R.unitPrice(item)===null?'belum terverifikasi':money(R.unitPrice(item))+'/pcs'}</small><label class="check"><input type="checkbox" data-confirm="${esc(item.id)}" ${item.matchConfirmed?'checked':''}> Saya memeriksa produk, varian, isi dan harga tanpa promo bersyarat</label><label class="check"><input type="checkbox" data-include="${esc(item.id)}" ${item.included?'checked':''}> Masukkan statistik (hanya jika layak dan cocok target)</label></div>${url}</article>`;
+      return `<article class="item"><div><b>${esc(item.name||'Listing Shopee')}</b><small>${esc(item.store||'Penjual tidak terbaca')} · ${money(item.price)}${item.sales?' · Label terjual: '+esc(item.sales):''}</small><small>Halaman sumber: ${esc(item.sourcePage||'Shopee')}</small><small>Total terjual: ${R.totalSold(item)===null?'belum terverifikasi':countLabel(R.totalSold(item))} · ${R.tier(item)===2?'prioritas ≥1.000':R.tier(item)===1?'lolos ≥500':'belum layak sampel'}. Penjualan 30 hari: belum terverifikasi.</small><label class="check"><input type="checkbox" data-include="${esc(item.id)}" ${item.included?'checked':''}> Masukkan statistik</label></div>${url}</article>`;
     }).join('');
-    $('marketList').querySelectorAll('[data-edit]').forEach(input=>input.addEventListener('change',()=>{
-      state.marketItems=state.marketItems.map(x=>x.id===input.dataset.id?{...x,[input.dataset.edit]:input.value,matchConfirmed:false}:x); save();render();
-    }));
-    $('marketList').querySelectorAll('[data-confirm]').forEach(input=>input.addEventListener('change',()=>{
-      state.marketItems=state.marketItems.map(x=>x.id===input.dataset.confirm?{...x,matchConfirmed:input.checked}:x);save();render();
-    }));
     $('marketList').querySelectorAll('[data-include]').forEach(box=>box.addEventListener('change',()=>{
       const id=box.dataset.include; state.marketItems=(state.marketItems||[]).map(x=>x.id===id?{...x,included:box.checked}:x); save(); render();
     }));
   };
   const render = () => { renderList(); renderStats(); renderStoreSales(); renderReviewSummary(); };
   const hydrate = () => {
-    ['comparisonTarget','marketKeyword','qty','hpp','feeLow','feeHigh','fixedCost','ownPrice','voucherPct','voucherRp'].forEach(id=>{if($(id))$(id).value=state[id]??'';});
+    ['marketKeyword','hpp','feePct','fixedCost','ownPrice','voucherPct','voucherRp'].forEach(id=>{if($(id))$(id).value=state[id]??'';});
     render();
   };
   $('analyzeAlibaba').addEventListener('click',runAlibabaAnalysis);
@@ -237,8 +231,8 @@
   });
   $('includeAll').addEventListener('click',()=>{
     const items=currentItems(); if(!items.length)return;
-    state.marketItems=(state.marketItems||[]).map(x=>norm(x.researchKeyword)===norm($('marketKeyword').value)?{...x,included:R.eligible(x,$('comparisonTarget').value)}:x);
-    save(); render(); $('captureStatus').textContent=`${items.length} kandidat diperiksa; hanya listing ≥500 dengan kecocokan terkonfirmasi masuk sampel.`;
+    state.marketItems=(state.marketItems||[]).map(x=>norm(x.researchKeyword)===norm($('marketKeyword').value)&&R.eligible(x)?{...x,included:true}:x);
+    save(); render(); $('captureStatus').textContent=`${items.length} listing dipilih dan masuk statistik.`;
   });
   $('excludeAll').addEventListener('click',()=>{
     const items=currentItems(); if(!items.some(x=>x.included))return;
@@ -251,7 +245,7 @@
     if(!window.confirm(`Hapus ${matches.length} listing lokal untuk kata kunci ini?`))return;
     state.marketItems=(state.marketItems||[]).filter(x=>norm(x.researchKeyword)!==keyword); save(); render(); $('captureStatus').textContent='Sampel kata kunci ini dihapus dari penyimpanan lokal.';
   });
-  ['comparisonTarget','marketKeyword','qty','hpp','feeLow','feeHigh','fixedCost','ownPrice','voucherPct','voucherRp'].forEach(id=>$(id).addEventListener('input',()=>{save();render();}));
+  ['marketKeyword','hpp','feePct','fixedCost','ownPrice','voucherPct','voucherRp'].forEach(id=>$(id).addEventListener('input',()=>{save();render();}));
   chrome.storage.onChanged.addListener((changes,area)=>{
     const next=changes.scoutState?.newValue;
     if(area==='local'&&next?.updatedBy==='content'){state={...defaults,...next};hydrate();}

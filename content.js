@@ -124,17 +124,13 @@
   const place=(x,y)=>{host.style.display='block';const r=host.getBoundingClientRect();let left=x+14,top=y+14;if(left+r.width>innerWidth-8)left=x-r.width-14;if(top+r.height>innerHeight-8)top=innerHeight-r.height-8;host.style.left=Math.max(8,left)+'px';host.style.top=Math.max(8,top)+'px';};
   const show=(data,x,y)=>{
     if(!document.body.contains(host))document.body.appendChild(host);
-    active=data;const est=estimate(data.price), q=Math.max(1,Number(config.qty)||1);
-    const estimateHtml=est.kind==='ceiling'
-      ? `<div class="hint">Batas HPP impas maks. / pcs · asumsi fee ${est.feeLow}–${est.feeHigh}%</div><div class="val">${money(est.low)} – ${money(est.high)}</div><div class="hint">Batas HPP biaya yang masih impas untuk paket ${q}; bukan HPP aktual.</div>`
-      : `<div class="hint">Profit sebelum voucher · asumsi fee ${est.feeLow}–${est.feeHigh}%</div><div class="val">${money(est.low)} – ${money(est.high)}</div><div class="hint">Dengan HPP ${money(est.hpp)}/pcs × ${est.q}. Setelah voucher: ${money(est.afterLow)} – ${money(est.afterHigh)}.</div>`;
-    box.innerHTML=`<div class="top"><div><div class="brand">SS PRICE SCOUT · ${esc(storeMark())}${data.store?' · '+esc(data.store):''}</div><div class="name">${esc(data.name)}</div></div><span class="badge">${q} PCS TARGET</span></div><div class="price">${money(data.price)}</div><div class="sales">${data.sales?`Terjual total listing: ${esc(data.sales)}`:'Jumlah terjual tidak terbaca'} · bukan penjualan per variasi</div><div class="rule"></div>${estimateHtml}<div class="rule"></div><div class="hint">Anggap harga ini sebagai harga jual SKU target hanya setelah produk, variasi, dan isi paket benar-benar cocok.</div><div class="form"><input class="variant" aria-label="Variasi listing" placeholder="Variasi listing" value="${esc(config.variant||'')}"><input class="qty" aria-label="Isi paket dalam pcs" type="number" min="1" step="1" value="${q}" placeholder="Jumlah pcs"></div><label class="check"><input class="confirmed" type="checkbox"> Produk + variasi + isi identik sudah dicek</label><button class="btn">Tambahkan ke sampel riset</button><div class="status" aria-live="polite"></div><div class="note">Asumsi fee 28–30% berasal dari input Anda. Data kartu dibaca lokal; tidak dikirim ke server.</div>`;
-    const v=shadow.querySelector('.variant'), qtySel=shadow.querySelector('.qty'), confirmed=shadow.querySelector('.confirmed'), button=shadow.querySelector('.btn'), status=shadow.querySelector('.status');
+    active=data;
+    box.innerHTML=`<div class="brand">SS PRICE SCOUT</div><div class="name">${esc(data.name)}</div><div class="price">${money(data.price)}</div><div class="sales">Label terjual: ${esc(data.sales||'belum terbaca')} · penjualan 30 hari belum terverifikasi</div><div class="hint">Harga listing tanpa konversi. Atur HPP dan fee di panel.</div><button class="btn">Tambahkan ke daftar riset</button><div class="status" aria-live="polite"></div>`;
+    const button=shadow.querySelector('.btn'),status=shadow.querySelector('.status');
     button.addEventListener('click',()=>{
-      const q=Number(qtySel.value), keyword=String(config.marketKeyword||'').trim();
+      const keyword=String(config.marketKeyword||'').trim();
       if(!keyword){status.textContent='Isi kata kunci produk di panel sebelum menambah listing.';return;}
-      if(!Number.isInteger(q)||q<1){status.textContent='Jumlah pcs harus bilangan bulat minimal 1.';return;}
-      const offer={store:data.store||storeMark(),name:data.name,price:data.price,url:data.url,sales:data.sales,variant:v.value.trim(),qty:q,confirmed:confirmed.checked};
+      const offer={store:data.store||storeMark(),name:data.name,price:data.price,url:data.url,sales:data.sales,qty:1,confirmed:false};
       chrome.runtime.sendMessage({type:'ss-scout-add-offer',offer},response=>{
         if(chrome.runtime.lastError){status.textContent='Belum tersimpan. Buka ulang panel ekstensi.';return;}
         status.textContent=response?.duplicate?'Listing ini sudah ada di sampel.':response?.included?'Ditambahkan dan masuk statistik.':'Ditambahkan sebagai kandidat; centang di panel setelah verifikasi.';

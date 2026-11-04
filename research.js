@@ -18,19 +18,11 @@
   function matched(item, target) {
     return Boolean(item.matchConfirmed && norm(target) && norm(item.comparisonVariant) === norm(target) && unitPrice(item) !== null);
   }
-  const eligible = (item, target) => totalSold(item) !== null && totalSold(item) >= 500 && matched(item, target);
+  const eligible = item => totalSold(item) !== null && totalSold(item) >= 500 && positive(item.price);
   const tier = item => totalSold(item) === null ? 0 : totalSold(item) >= 1000 ? 2 : totalSold(item) >= 500 ? 1 : 0;
   // This release cannot extract a dated, explicit 30-day period reliably.
   // Preserve raw records, but never treat a mode choice or old flag as evidence.
   const verified30d = () => false;
-  function selected(items, target) {
-    const seen = new Set();
-    return items.filter(x => {
-      if (!x.included || !eligible(x,target)) return false;
-      const key = x.url || x.id;
-      if (seen.has(key)) return false;
-      seen.add(key); return true;
-    });
-  }
+  function selected(items) { return items.filter(x => x.included && eligible(x)); }
   root.ScoutResearch = {totalSold,unitPrice,matched,eligible,tier,verified30d,selected};
 })(globalThis);

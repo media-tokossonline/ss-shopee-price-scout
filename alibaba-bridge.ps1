@@ -147,7 +147,7 @@ function Get-SafePayload($Payload) {
   return [pscustomobject]@{
     keyword = Clip-Text $Payload.keyword 100
     statistics = [pscustomobject]@{
-      priceBasis = 'per-pcs'
+      priceBasis = 'listing'
       selectedListingCount = $listings.Count
       meanRp = Get-NumberOrNull $stats.mean
       medianRp = Get-NumberOrNull $stats.median
