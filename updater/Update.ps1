@@ -27,7 +27,9 @@ try {
   Download-File 'scout-release.json'
   $release=Get-Content -Raw -LiteralPath (Join-Path $stage 'scout-release.json') | ConvertFrom-Json
   $current=Get-Content -Raw -LiteralPath (Join-Path $cfg.target 'manifest.json') | ConvertFrom-Json
-  if([version]$release.version -le [version]$current.version) {exit 0}
+  if([version]$release.version -le [version]$current.version) {
+    [IO.File]::WriteAllText((Join-Path $homeDir 'status.txt'),([DateTime]::Now.ToString('s')+' Already current '+$current.version),[Text.UTF8Encoding]::new($false)); exit 0
+  }
   $allow=@('manifest.json','research.js','panel.js','content.js','service-worker.js','sidepanel.html','README.md','alibaba-bridge.ps1','qwen-bridge.ps1','Start-Alibaba-Bridge.cmd','Start-Qwen-Bridge.cmd')
   foreach($entry in $release.files) {if($entry.path -cnotin $allow) {throw 'Unexpected path'}; Download-File $entry.path}
   $result=Install-ScoutPackage -Target $cfg.target -Stage $stage -HomeDir $homeDir
