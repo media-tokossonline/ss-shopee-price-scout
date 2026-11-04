@@ -27,3 +27,10 @@ Push GitHub tidak otomatis memasang ekstensi. Tidak ada publikasi Web Store.
 ## Verifikasi pengembang
 Jalankan `node tests/research.test.cjs`, kemudian `powershell -NoProfile -File Build.ps1`. Tidak perlu npm install. Build membuat ZIP dengan daftar berkas eksplisit dan menolak menimpa ZIP lama.
 Tes otomatis memakai simulasi DOM dan Chrome API. Pengambilan langsung dari Shopee dan pemuatan Chrome tetap memerlukan uji manual.
+
+## Updater lokal opsional
+Updater Windows membaca channel branch codex/price-scout-0.5.0 setiap 15 menit melalui GitHub CLI. Koneksi GitHub Codex tidak dipakai sebagai kredensial helper. Login GitHub CLI diperlukan sekali.
+Hanya 11 berkas ekstensi pada scout-release.json yang diterapkan setelah hash cocok. Berkas private dan data chrome.storage tidak disentuh. Perubahan lokal atau izin baru memblokir update. Cadangan/status tersimpan pada direktori helper lokal.
+Versi manifest wajib dinaikkan. Setelah tes riset, Test-Updater.ps1 dan Build.ps1 lolos, jalankan updater/Make-Release.ps1 lalu push source beserta scout-release.json ke channel. Push yang tidak memperbarui indeks rilis tidak menerapkan perubahan.
+Reload otomatis memerlukan bootstrap versi 0.5.2 dan Reload Chrome sekali. Setelah itu helper menandai transaksi selesai; ekstensi memeriksa marker lokal tiap menit. Tab Shopee yang sudah terbuka tetap perlu di-refresh agar content script baru berjalan. Chrome tidur/offline dapat menunda pembaruan.
+Tidak ada Web Store/deployment publik. Untuk berhenti, nonaktifkan scheduled task SS Price Scout Updater. Script helper sendiri tidak memperbarui dirinya otomatis.

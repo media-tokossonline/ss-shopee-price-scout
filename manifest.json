@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "SS Shopee Price Scout — Market Research Prototype",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Riset harga Shopee, simulasi margin, dan analisis AI Alibaba opsional melalui bridge lokal.",
   "permissions": [
     "storage",
     "sidePanel",
-    "activeTab"
+    "activeTab",
+    "alarms"
   ],
   "host_permissions": [
     "https://shopee.co.id/*",

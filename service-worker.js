@@ -46,3 +46,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   });
   return true;
 });
+
+// Local helper marks a complete transaction; never download remote code here.
+async function checkLocalScoutUpdate() {
+  try {
+    const response=await fetch(chrome.runtime.getURL('.scout-ready.json'),{cache:'no-store'});
+    if(!response.ok)return;
+    const marker=await response.json();
+    if(marker.ready===true && /^\d+\.\d+\.\d+(?:\.\d+)?$/.test(marker.version||'') && marker.version!==chrome.runtime.getManifest().version)chrome.runtime.reload();
+  } catch { /* No helper installed or a transaction is in progress. */ }
+}
+chrome.alarms.onAlarm.addListener(alarm=>{if(alarm.name==='scout-local-update')checkLocalScoutUpdate();});
+chrome.alarms.create('scout-local-update',{periodInMinutes:1});
+checkLocalScoutUpdate();

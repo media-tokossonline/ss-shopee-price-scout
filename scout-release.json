@@ -1,0 +1,50 @@
+{
+  "files": [
+    {
+      "path": "manifest.json",
+      "sha256": "aec972acd9324b20412415843fdd1861cbad533070b4b41a9986d1ec6de003c9"
+    },
+    {
+      "path": "research.js",
+      "sha256": "9aaac49d667e78468c1807ea5eabbd6b9325139b5d1670d5665bdba6a34c0a53"
+    },
+    {
+      "path": "panel.js",
+      "sha256": "62605be1db8ea40fb57b4221e6f137af34e1dd8d2f438a386d2ba72988d47f02"
+    },
+    {
+      "path": "content.js",
+      "sha256": "92b080e42a897e9bb5d96ee5c31133de727371873636fbb7979ff02b1a9337ba"
+    },
+    {
+      "path": "service-worker.js",
+      "sha256": "a4b753193b1e2a9267a0da60fefb7a4256b1de5cc94c93674fd7eda04572144a"
+    },
+    {
+      "path": "sidepanel.html",
+      "sha256": "5473f7727367e33e6d02f3a22ae85d1da8fd0a6f84ff0d9862cfd8a92a7edaec"
+    },
+    {
+      "path": "README.md",
+      "sha256": "f6a1d83e6f514799d8f4aa063f9a58229b9ee9c212e1e677970f99f223238109"
+    },
+    {
+      "path": "alibaba-bridge.ps1",
+      "sha256": "7b6291fce294b87cb03b25831e8be17ae53707a848e95f355f744250ccfebbe5"
+    },
+    {
+      "path": "qwen-bridge.ps1",
+      "sha256": "40515f09bd5e73a08991e4df85a490237087fe04fa61adf2dd6f2386f50afd33"
+    },
+    {
+      "path": "Start-Alibaba-Bridge.cmd",
+      "sha256": "1ccdd262b323082b6ef1f55efb6802711e6d2478f952d47c0345f3c8831101a5"
+    },
+    {
+      "path": "Start-Qwen-Bridge.cmd",
+      "sha256": "282fcca522fdf1ef23f3be1ecbd9aa9bfafb4bfb85b162158cfdce282d86c317"
+    }
+  ],
+  "version": "0.5.2",
+  "format": 1
+}
