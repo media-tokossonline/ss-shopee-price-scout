@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {createClient}=require('../cloud-auth.js');
+const {createClient}=require('../extension/cloud-auth.js');
 function setup(responses=[],clock=100000){
   let saved={},calls=[],levels=[];
   const storage={setAccessLevel:async x=>levels.push(x.accessLevel),set:async x=>Object.assign(saved,x),get:async key=>({[key]:saved[key]}),remove:async key=>{delete saved[key];}};

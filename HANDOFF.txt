@@ -1,0 +1,8 @@
+CURRENT PROJECT: Shopee Seller Intel 0.1.1.
+Canonical source: this repository main. Do not resurrect legacy root panel.js/content.js or the old updater. Load extension/ in Chrome.
+
+User direction: simplify to 3 tabs (Pasar, Profit, Judul), local-first then Supabase + same Groq provider. No Grok/xAI migration. Existing backend auth/membership/budget gates retained. AI reviews wired to existing scout-ai schema, opt-in only. AI title generation remains local template, explicitly labeled.
+
+Next: reproduce Seller Intel scraping in the actual loaded Chrome folder, inspect source version and runtime errors. Prior chat could not finish new-preview live debugging because Windows browser control stopped; no proof data volume is the cause. cards() may miss changed Shopee DOM/price/name layouts; errors currently generic. Prefer counts/progress and bounded wait, do not add stealth or pagination. Unit/core and backend tests do not prove live DOM support.
+
+Old Price Scout history is preserved in Git. Local research storage is a different namespace; no automatic import/deletion. Old deployed Supabase project was not changed. On a new computer, extension origin may need an allowlist update. No credentials or session transfer through Git.

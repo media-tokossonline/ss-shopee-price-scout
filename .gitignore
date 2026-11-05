@@ -1,15 +1,9 @@
-# Local-only Alibaba credentials/config
-private/
-*.dpapi
-*.secret
+node_modules/
 .env
 .env.*
-
-# Local development output
-*.log
-*.tmp
+!.env.example
+*.secret
+*.dpapi
 *.zip
-.DS_Store
-Thumbs.db
-
 dist/
+.supabase/

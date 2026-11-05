@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Shopee Seller Intel",
+  "version": "0.1.1",
+  "minimum_chrome_version": "116",
+  "description": "Riset lokal tiga tab dengan koneksi AI opsional Supabase/Groq.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "https://shopee.co.id/*",
+    "https://www.shopee.co.id/*",
+    "https://ydhnzqeornndahprhbdl.supabase.co/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Buka Seller Intel"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://shopee.co.id/*",
+        "https://www.shopee.co.id/*"
+      ],
+      "js": [
+        "page-scan.js",
+        "reader.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {buildReviewPayload} from '../extension/ai.mjs';
+test('review payload requires consent, never includes page or user fields',()=>{assert.throws(()=>buildReviewPayload([],false));const r=buildReviewPayload([{rating:2,text:'Kemasan pecah pada bagian penutup',email:'private',url:'private'}],true);assert.deepEqual(Object.keys(r.reviews[0]),['id','text','rating']);assert.equal(r.reviews.length,1);assert.equal(r.consent,true)});

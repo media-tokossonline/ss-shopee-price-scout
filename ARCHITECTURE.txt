@@ -1,0 +1,18 @@
+SHOPEE SELLER INTEL 0.1.1 — CANONICAL STRUCTURE
+
+Shopee visible DOM -> extension/reader.js -> extension/background.js -> extension/panel.mjs
+Local statistics/profit/title template: extension/core.mjs
+Local research/settings: chrome.storage.local sellerIntelV1
+
+Optional AI reviews (explicit consent + click only):
+extension/cloud-login.html -> Supabase Auth -> chrome.storage.session (no password/refresh token stored)
+extension/ai.mjs -> Supabase Edge Function scout-ai -> member/consent/quota validation -> Groq -> validated evidence-linked JSON -> panel text rendering
+
+Backend source: cloud/supabase/functions/scout-ai/
+Database source: cloud/supabase/migrations/
+Provider/server model and credentials controlled by Supabase, never browser.
+No standalone Node backend. No automatic AI calls. AI title generation not implemented yet.
+
+New Chrome installation may create a different extension ID: add its exact Origin to the existing server allowlist via administrator configuration. Source replacement does not deploy or enable the server or change quota/billing.
+
+Scraping uses visible DOM, bounded scroll and no pagination/CAPTCHA bypass. Local extraction still needs new-extension live Chrome debugging; 40 passing tests do not certify every live Shopee markup. Price stats use population SD, one-pass 2SD filtering, filtered median and P25-P75, not a guaranteed safe market price. Select equivalent products first. Fee default23% is an editable assumption, not official tariff advice.
