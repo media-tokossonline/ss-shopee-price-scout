@@ -237,17 +237,21 @@
     chrome.tabs.query({active:true,lastFocusedWindow:true},tabs=>{
       const tab=tabs&&tabs[0]; if(!tab?.id){finishCapture();$('captureStatus').textContent='Tab aktif tidak tersedia.';return;}
       captureTabId=tab.id;$('cancelCapture').disabled=false;
-      chrome.tabs.sendMessage(tab.id,{type:'ss-scout-scan-results',fullPage:true},response=>{
+      const captureId='scan-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+      chrome.tabs.sendMessage(tab.id,{type:'ss-scout-scan-results',fullPage:true,keyword,captureId},response=>{
         finishCapture();
         if(chrome.runtime.lastError){$('captureStatus').textContent='Buka/refresh halaman hasil Shopee, tunggu kartu tampil, lalu coba lagi.';return;}
         if(!response?.ok){$('captureStatus').textContent=response?.error||'Kartu produk tidak terbaca.';return;}
         if(norm(keyword)!==norm($('marketKeyword').value)){$('captureStatus').textContent='Kata kunci berubah selama pemindaian; hasil belum disimpan. Ulangi untuk kata kunci yang dipilih.';return;}
+        const scope=R.searchContext(response.pageUrl,keyword);
+        if(!scope.ok||response.captureId!==captureId){$('captureStatus').textContent='Halaman atau identitas pengambilan tidak cocok; ambil ulang dari pencarian Terkait.';return;}
         const term=norm(keyword), current=Array.isArray(state.marketItems)?state.marketItems:[], incoming=response.items.map(item=>{
           const id=`${term}|${item.url||item.id}|${item.price}`;
-          return {...item,id,researchKeyword:keyword,included:false,capturedAt:Date.now()};
+          return {...item,id,researchKeyword:keyword,captureId,sourcePage:scope.url,sourceSort:scope.sort,included:false,matchConfirmed:false,capturedAt:Date.now()};
         });
         const existing=new Map(current.map(x=>[x.id,x]));
         incoming.forEach(x=>{const old=existing.get(x.id);existing.set(x.id,old?{...old,...x,included:Boolean(old.included),matchConfirmed:false}:x);});
+        state.currentCapture={id:captureId,keyword,sort:scope.sort,sourcePage:scope.url};
         state.marketItems=[...existing.values()]; save(); render();
         const reasons={bottom_observed:'Bawah halaman teramati stabil; kelengkapan hasil server belum dapat dipastikan.',cancelled:'Dibatalkan; hasil parsial.',page_changed:'Halaman berubah; hasil parsial dari halaman awal.',tab_hidden:'Tab Shopee tidak aktif; hasil parsial.',verification_required:'Shopee meminta verifikasi; pemindaian dihentikan tanpa melewati verifikasi.',time_limit:'Batas waktu tercapai; hasil parsial.',step_limit:'Batas langkah tercapai; hasil parsial.',item_limit:'Batas 150 listing tercapai; hasil parsial.'};
         $('captureStatus').textContent=`Terbaca ${incoming.length} listing unik. ${reasons[response.reason]||'Kelengkapan halaman belum terverifikasi.'} Pilih listing yang sebanding; total terjual minimal 500. Label Terjual/Bln tidak dianggap total terjual.`;

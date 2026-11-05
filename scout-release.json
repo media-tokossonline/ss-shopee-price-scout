@@ -10,7 +10,7 @@
     },
     {
       "path": "panel.js",
-      "sha256": "2d6ba28b94549cc96cb944e1daba1725a08d5f449d1905c98f91393d52dd1e33"
+      "sha256": "bd24e026fa442df4de323f866b1d13d0632e991e3a7d7a5c86c1dc5b08f77d2d"
     },
     {
       "path": "page-scan.js",
@@ -57,6 +57,6 @@
       "sha256": "282fcca522fdf1ef23f3be1ecbd9aa9bfafb4bfb85b162158cfdce282d86c317"
     }
   ],
-  "version": "0.6.7",
-  "format": 1
+  "format": 1,
+  "version": "0.6.7"
 }
