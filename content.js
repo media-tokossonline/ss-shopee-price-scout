@@ -195,7 +195,9 @@
     }
     return items;
   };
+  let fullPageScanning=false,scanCancelled=false;
   chrome.runtime.onMessage.addListener((message,_sender,sendResponse)=>{
+    if(message?.type==='ss-scout-cancel-scan'){scanCancelled=true;sendResponse({ok:true});return;}
     if(message?.type==='ss-scout-scan-reviews'){
       if(!/(^|\.)shopee\.co\.id$/i.test(location.hostname)){sendResponse({ok:false,error:'Buka halaman produk Shopee Indonesia dahulu.'});return;}
       const items=collectVisibleReviews();
@@ -204,8 +206,29 @@
     }
     if(message?.type!=='ss-scout-scan-results')return;
     if(!/(^|\.)shopee\.co\.id$/i.test(location.hostname)){sendResponse({ok:false,error:'Buka halaman Shopee Indonesia dahulu.'});return;}
+    const scope=globalThis.ScoutResearch?.searchContext(location.href,message.keyword);
+    if(!scope?.ok){sendResponse({ok:false,error:scope?.reason==='sort'?'Urutan tab ini bukan Terkait. Pilih Terkait di Shopee atau klik Cari di Shopee, lalu ambil ulang. Urutan tidak diubah otomatis.':scope?.reason==='keyword'?'Kata kunci tab Shopee berbeda dari panel. Buka pencarian Terkait untuk kata kunci yang sama dahulu.':'Buka halaman pencarian Shopee Terkait dan refresh tab setelah update ekstensi.'});return;}
+    if(message.fullPage===true){
+      if(location.pathname!=='/search'){sendResponse({ok:false,error:'Pemindaian satu halaman penuh hanya untuk halaman pencarian Shopee.'});return;}
+      if(fullPageScanning){sendResponse({ok:false,error:'Pemindaian masih berjalan. Tunggu atau batalkan dahulu.'});return;}
+      if(!globalThis.ScoutPageScan){sendResponse({ok:false,error:'Refresh tab Shopee setelah memperbarui ekstensi.'});return;}
+      fullPageScanning=true;scanCancelled=false;
+      const pageUrl=location.href;
+      const samePage=()=>location.href===pageUrl;
+      globalThis.ScoutPageScan.scan({
+        now:()=>Date.now(),samePage,
+        position:()=>({top:window.scrollY,height:document.scrollingElement?.scrollHeight||document.documentElement.scrollHeight,viewport:window.innerHeight}),
+        scroll:top=>window.scrollTo({top,behavior:'instant'}),
+        wait:()=>new Promise(resolve=>setTimeout(resolve,1100)),collect:collectVisible,
+        stopReason:()=>scanCancelled?'cancelled':!samePage()?'page_changed':document.hidden?'tab_hidden':
+          [...document.querySelectorAll('iframe[src*="captcha"],[class*="captcha"],[id*="captcha"]')].some(visible)?'verification_required':null
+      }).then(result=>sendResponse({ok:true,...result,pageUrl,captureId:message.captureId,truncated:result.reason!=='bottom_observed'}))
+        .catch(()=>sendResponse({ok:false,error:'Pemindaian terhenti. Refresh tab Shopee lalu coba lagi.'}))
+        .finally(()=>{fullPageScanning=false;});
+      return true;
+    }
     const items=collectVisible();
     if(!items.length){sendResponse({ok:false,error:'Tidak ada kartu produk berharga yang terbaca. Tunggu hasil tampil atau scroll halaman, lalu coba lagi.'});return;}
-    sendResponse({ok:true,items,pageUrl:location.href,truncated:items.length>=150});
+    sendResponse({ok:true,items,pageUrl:location.href,captureId:message.captureId,truncated:items.length>=150});
   });
 })();

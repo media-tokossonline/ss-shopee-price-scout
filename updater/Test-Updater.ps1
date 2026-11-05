@@ -3,7 +3,7 @@ Import-Module (Join-Path $PSScriptRoot 'Engine.psm1') -Force
 $root=Join-Path ([IO.Path]::GetTempPath()) ('scout-test-'+[guid]::NewGuid().ToString('N'))
 $target=Join-Path $root 'target';$stage=Join-Path $root 'stage';$homeDir=Join-Path $root 'home'
 foreach($dir in @($target,$stage,$homeDir)){New-Item -ItemType Directory -Path $dir -Force | Out-Null}
-$names=@('manifest.json','research.js','panel.js','content.js','service-worker.js','sidepanel.html','README.md','alibaba-bridge.ps1','qwen-bridge.ps1','Start-Alibaba-Bridge.cmd','Start-Qwen-Bridge.cmd')
+$names=@('manifest.json','research.js','panel.js','page-scan.js','cloud-auth.js','cloud-login.html','content.js','service-worker.js','sidepanel.html','README.md','alibaba-bridge.ps1','qwen-bridge.ps1','Start-Alibaba-Bridge.cmd','Start-Qwen-Bridge.cmd')
 foreach($name in $names){[IO.File]::WriteAllText((Join-Path $target $name),'old');[IO.File]::WriteAllText((Join-Path $stage $name),'new')}
 $old=@{version='0.5.2';permissions=@('storage');host_permissions=@('https://shopee.co.id/*')}
 $new=@{version='0.5.3';permissions=@('storage');host_permissions=@('https://shopee.co.id/*')}

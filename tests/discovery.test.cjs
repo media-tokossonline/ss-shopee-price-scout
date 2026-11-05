@@ -8,10 +8,10 @@ assert.equal(R.totalSold({sales:'1RB+ terjual'}),1000);
 assert.equal(R.sameProduct('https://shopee.co.id/name-i.12.34?tracking=abc',['https://shopee.co.id/product/12/34']),true);
 assert.equal(R.sameProduct('https://evil.example/product/12/34',['https://shopee.co.id/product/12/34']),false);
 const samples=[
-{name:'G2G Skin Tint Glow 30g',store:'Toko A',url:'https://shopee.co.id/product/1/1',sourcePage:'https://shopee.co.id/search?sortBy=sales'},
-{name:'G2G Skin Tint Glow',store:'Toko B',url:'https://shopee.co.id/product/1/2',sourcePage:'https://shopee.co.id/search?sortBy=sales'},
-{name:'G2G Skin Tint Glow',store:'Toko A',url:'https://shopee.co.id/product/1/1',sourcePage:'https://shopee.co.id/search?sortBy=sales'},
-{name:'G2G Skin Tint',store:'Toko C',url:'https://shopee.co.id/product/1/3',sourcePage:'https://shopee.co.id/search'}
+{name:'G2G Skin Tint Glow 30g',store:'Toko A',url:'https://shopee.co.id/product/1/1',sourcePage:'https://shopee.co.id/search?keyword=G2G&sortBy=relevancy'},
+{name:'G2G Skin Tint Glow',store:'Toko B',url:'https://shopee.co.id/product/1/2',sourcePage:'https://shopee.co.id/search?keyword=G2G&sortBy=relevancy'},
+{name:'G2G Skin Tint Glow',store:'Toko A',url:'https://shopee.co.id/product/1/1',sourcePage:'https://shopee.co.id/search?keyword=G2G&sortBy=relevancy'},
+{name:'G2G Skin Tint',store:'Toko C',url:'https://shopee.co.id/product/1/3',sourcePage:'https://shopee.co.id/search?keyword=G2G&sortBy=sales'}
 ];
 const result=R.keywords(samples);
 assert.equal(result.count,2);assert.equal(result.stores,2);

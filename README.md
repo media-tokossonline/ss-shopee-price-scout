@@ -1,4 +1,4 @@
-# SS Shopee Price Scout 0.5.1
+# SS Shopee Price Scout 0.6.7
 
 Ekstensi Chrome lokal untuk riset listing Shopee. Tidak tersambung inventaris atau Seller API.
 

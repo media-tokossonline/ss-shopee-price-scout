@@ -24,6 +24,20 @@
   // Preserve raw records, but never treat a mode choice or old flag as evidence.
   const verified30d = () => false;
   function selected(items) { return items.filter(x => x.included && eligible(x)); }
+  function searchContext(value,keyword) {
+    try {
+      const u=new URL(value);
+      if(u.protocol!=='https:'||!['shopee.co.id','www.shopee.co.id'].includes(u.hostname)||u.pathname!=='/search')return {ok:false,reason:'page'};
+      const sort=u.searchParams.get('sortBy')||'relevancy';
+      if(sort!=='relevancy')return {ok:false,reason:'sort'};
+      if(!norm(keyword)||norm(u.searchParams.get('keyword'))!==norm(keyword))return {ok:false,reason:'keyword'};
+      return {ok:true,keyword:norm(keyword),sort,page:u.searchParams.get('page')||'0',url:u.href};
+    }catch{return {ok:false,reason:'page'};}
+  }
+  function captureItems(items,capture,keyword) {
+    if(!capture?.id||!searchContext(capture.sourcePage,keyword).ok||norm(capture.keyword)!==norm(keyword)||capture.sort!=='relevancy')return [];
+    return items.filter(x=>x.captureId===capture.id&&x.sourcePage===capture.sourcePage&&x.sourceSort==='relevancy'&&norm(x.researchKeyword)===norm(keyword));
+  }
 
   function productKey(value) {
     try { const u=new URL(value);if(u.protocol!=='https:'||!/(^|\.)shopee\.co\.id$/.test(u.hostname))return '';
@@ -34,7 +48,7 @@
   const sameProduct=(url,urls)=>Boolean(productKey(url))&&urls.some(x=>productKey(x)===productKey(url));
   function keywords(items) {
     const seen=new Set(), samples=items.filter(x=>{
-      try{if(new URL(x.sourcePage).searchParams.get('sortBy')!=='sales')return false;}catch{return false;}
+      try{if(!searchContext(x.sourcePage,new URL(x.sourcePage).searchParams.get('keyword')).ok)return false;}catch{return false;}
       const key=productKey(x.url)||x.id;if(seen.has(key))return false;seen.add(key);return true;
     });
     const stop=new Set('dan dengan untuk yang di ke dari isi jual ready stock stok murah promo diskon gratis free gift original ori official store mall terlaris cod codnya'.split(' '));
@@ -55,5 +69,15 @@
     return [base,...suggestions.map(x=>base+' · [opsional jika sesuai: '+x.term+']')];
   }
 
-  root.ScoutResearch = {totalSold,unitPrice,matched,eligible,tier,verified30d,selected,productKey,sameProduct,keywords,titleIdeas};
+  function priceSample(items) {
+    const prices=items.map(x=>Number(x.price)).sort((a,b)=>a-b);
+    const q=p=>{const pos=(prices.length-1)*p,lo=Math.floor(pos),hi=Math.ceil(pos);return prices[lo]+(prices[hi]-prices[lo])*(pos-lo);};
+    if(prices.length<5)return {items:items.slice(),outliers:[],status:'small',lower:null,upper:null};
+    const q1=q(.25),q3=q(.75),iqr=q3-q1;
+    if(iqr===0)return {items:items.slice(),outliers:[],status:'flat',lower:null,upper:null};
+    const lower=q1-1.5*iqr,upper=q3+1.5*iqr;
+    const outside=x=>Number(x.price)<lower||Number(x.price)>upper;
+    return {items:items.filter(x=>!outside(x)),outliers:items.filter(outside),status:'filtered',lower,upper};
+  }
+  root.ScoutResearch = {totalSold,unitPrice,matched,eligible,tier,verified30d,selected,productKey,sameProduct,keywords,titleIdeas,priceSample,searchContext,captureItems};
 })(globalThis);

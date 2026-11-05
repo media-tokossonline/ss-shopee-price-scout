@@ -1,38 +1,48 @@
 {
-  "format": 1,
-  "version": "0.6.0",
   "files": [
     {
       "path": "manifest.json",
-      "sha256": "be5aa24cf22f324a1a8dd8d9d146d0d65cc1fbddbf55514bbd50ead75fc1f427"
+      "sha256": "682a378cb8d42609bac458b5d3fb398b1276df753c54a4aeab7b95f584c937fc"
     },
     {
       "path": "research.js",
-      "sha256": "8bcd60183b989612cda8b63008dd58a3f5c5f3271942744d7fd13370bc737ac1"
+      "sha256": "8baf5a6ed68ac9a09d4775907a353dcd3a87df2f0fa4e34b31af6c9ffa75a721"
     },
     {
       "path": "panel.js",
-      "sha256": "5010aacb7e13b82566e829af409b862c258b60392aeb1f433ecb600af807debd"
+      "sha256": "2d6ba28b94549cc96cb944e1daba1725a08d5f449d1905c98f91393d52dd1e33"
+    },
+    {
+      "path": "page-scan.js",
+      "sha256": "7b67c65ed940099a59f07b6404599be30d7a506e523d4ee07e0f467bbc210ecc"
+    },
+    {
+      "path": "cloud-auth.js",
+      "sha256": "5ae646f5f2442c4633bed5968584028b5dff17c8432cc8b43d323249b12b037a"
+    },
+    {
+      "path": "cloud-login.html",
+      "sha256": "55e615b8c0a1162dcd4a1fb0287da2035b0efef458e1bc9b926a1d2ab76f4cfa"
     },
     {
       "path": "content.js",
-      "sha256": "efe78652a3c37dc0c8cc702a87b6b2165844903a5f822079d08eab33a825da55"
+      "sha256": "2efb2f26917edec1e262fd1fa0e5fed2838d451f988507b88b4867eea2690afb"
     },
     {
       "path": "service-worker.js",
-      "sha256": "a4b753193b1e2a9267a0da60fefb7a4256b1de5cc94c93674fd7eda04572144a"
+      "sha256": "c3897ba9fa9ad205b58bac004672dae118152f2723834eeec7b9a1048d4ecf6c"
     },
     {
       "path": "sidepanel.html",
-      "sha256": "0c52ac3224a13fb5f16b1102c7ba96b4861d7b5fa4c32b9d08c44edc7ee31070"
+      "sha256": "43625fe74a31f74bc7b6ee2102eb78cab1a88b23e98cba52ae94b42e690ba7fc"
     },
     {
       "path": "README.md",
-      "sha256": "920276032f78da1a565532e7615c46b1d0c6c7b805a25bc9573b920433dbbc5c"
+      "sha256": "3178b288a4e4c0cbe7400c3dac5a0124e8c1e823694de1dd3fd9ba4e46a70e1f"
     },
     {
       "path": "alibaba-bridge.ps1",
-      "sha256": "7b6291fce294b87cb03b25831e8be17ae53707a848e95f355f744250ccfebbe5"
+      "sha256": "36444207b2126f3e3e717288a9e650db320ced42e3fb85bb42525f8787ec946f"
     },
     {
       "path": "qwen-bridge.ps1",
@@ -46,5 +56,7 @@
       "path": "Start-Qwen-Bridge.cmd",
       "sha256": "282fcca522fdf1ef23f3be1ecbd9aa9bfafb4bfb85b162158cfdce282d86c317"
     }
-  ]
+  ],
+  "version": "0.6.7",
+  "format": 1
 }

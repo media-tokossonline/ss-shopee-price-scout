@@ -7,7 +7,7 @@ function Install-ScoutPackage([string]$Target,[string]$Stage,[string]$HomeDir) {
   if((Get-Item -LiteralPath $targetPath).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Reparse target refused' }
   $release=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $Stage 'scout-release.json') | ConvertFrom-Json
   if($release.format -ne 1) {throw 'Unsupported release format'}
-  $allowed=@('manifest.json','research.js','panel.js','content.js','service-worker.js','sidepanel.html','README.md','alibaba-bridge.ps1','qwen-bridge.ps1','Start-Alibaba-Bridge.cmd','Start-Qwen-Bridge.cmd')
+  $allowed=@('manifest.json','research.js','panel.js','page-scan.js','cloud-auth.js','cloud-login.html','content.js','service-worker.js','sidepanel.html','README.md','alibaba-bridge.ps1','qwen-bridge.ps1','Start-Alibaba-Bridge.cmd','Start-Qwen-Bridge.cmd')
   $names=@($release.files | ForEach-Object {$_.path})
   if($names.Count -ne $allowed.Count -or @($names | Select-Object -Unique).Count -ne $allowed.Count) {throw 'Invalid file list'}
   foreach($entry in $release.files) {

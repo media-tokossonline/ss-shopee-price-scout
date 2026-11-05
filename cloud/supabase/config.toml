@@ -1,0 +1,6 @@
+project_id = "ss-price-scout-cloud"
+
+# The function independently validates every bearer token with Supabase Auth
+# and enforces membership before any AI call. The publishable key is not a login.
+[functions.scout-ai]
+verify_jwt = false

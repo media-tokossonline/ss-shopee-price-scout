@@ -48,13 +48,31 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 // Local helper marks a complete transaction; never download remote code here.
+function compareScoutVersions(left,right) {
+  const parse=value=>typeof value==='string'&&/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(value)
+    ? value.split('.').map(Number) : null;
+  const a=parse(left),b=parse(right);
+  if(!a||!b||[...a,...b].some(x=>!Number.isInteger(x)||x>65535))return null;
+  for(let i=0;i<4;i++)if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0)?1:-1;
+  return 0;
+}
+let scoutUpdateChecking=false;
 async function checkLocalScoutUpdate() {
+  if(scoutUpdateChecking)return;
+  scoutUpdateChecking=true;
   try {
     const response=await fetch(chrome.runtime.getURL('.scout-ready.json'),{cache:'no-store'});
     if(!response.ok)return;
     const marker=await response.json();
-    if(marker.ready===true && /^\d+\.\d+\.\d+(?:\.\d+)?$/.test(marker.version||'') && marker.version!==chrome.runtime.getManifest().version)chrome.runtime.reload();
-  } catch { /* No helper installed or a transaction is in progress. */ }
+    if(marker.ready!==true||compareScoutVersions(marker.version,chrome.runtime.getManifest().version)!==1)return;
+    const key='scoutUpdateReloadAttempt';
+    const previous=await chrome.storage.local.get(key);
+    if(previous[key]===marker.version)return;
+    // Persist before reload so a stale future marker cannot loop after restart.
+    await chrome.storage.local.set({[key]:marker.version});
+    chrome.runtime.reload();
+  } catch { /* Missing/incomplete update or storage unavailable: do not reload. */ }
+  finally { scoutUpdateChecking=false; }
 }
 chrome.alarms.onAlarm.addListener(alarm=>{if(alarm.name==='scout-local-update')checkLocalScoutUpdate();});
 chrome.alarms.create('scout-local-update',{periodInMinutes:1});

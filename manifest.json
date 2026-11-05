@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SS Shopee Price Scout — Market Research Prototype",
-  "version": "0.6.0",
+  "version": "0.6.7",
   "description": "Riset harga Shopee, simulasi margin, dan analisis AI Alibaba opsional melalui bridge lokal.",
   "permissions": [
     "storage",
@@ -12,10 +12,11 @@
   "host_permissions": [
     "https://shopee.co.id/*",
     "https://www.shopee.co.id/*",
-    "http://127.0.0.1:38127/*"
+    "http://127.0.0.1:38127/*",
+    "https://ydhnzqeornndahprhbdl.supabase.co/*"
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' https: data:; connect-src 'self' http://127.0.0.1:38127"
+    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' https: data:; connect-src 'self' http://127.0.0.1:38127 https://ydhnzqeornndahprhbdl.supabase.co"
   },
   "background": {
     "service_worker": "service-worker.js"
@@ -33,6 +34,8 @@
         "https://www.shopee.co.id/*"
       ],
       "js": [
+        "research.js",
+        "page-scan.js",
         "content.js"
       ],
       "run_at": "document_idle"

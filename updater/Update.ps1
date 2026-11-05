@@ -30,7 +30,7 @@ try {
   if([version]$release.version -le [version]$current.version) {
     [IO.File]::WriteAllText((Join-Path $homeDir 'status.txt'),([DateTime]::Now.ToString('s')+' Already current '+$current.version),[Text.UTF8Encoding]::new($false)); exit 0
   }
-  $allow=@('manifest.json','research.js','panel.js','content.js','service-worker.js','sidepanel.html','README.md','alibaba-bridge.ps1','qwen-bridge.ps1','Start-Alibaba-Bridge.cmd','Start-Qwen-Bridge.cmd')
+  $allow=@('manifest.json','research.js','panel.js','page-scan.js','cloud-auth.js','cloud-login.html','content.js','service-worker.js','sidepanel.html','README.md','alibaba-bridge.ps1','qwen-bridge.ps1','Start-Alibaba-Bridge.cmd','Start-Qwen-Bridge.cmd')
   foreach($entry in $release.files) {if($entry.path -cnotin $allow) {throw 'Unexpected path'}; Download-File $entry.path}
   $result=Install-ScoutPackage -Target $cfg.target -Stage $stage -HomeDir $homeDir
   [IO.File]::WriteAllText((Join-Path $homeDir 'status.txt'),([DateTime]::Now.ToString('s')+' '+$result),[Text.UTF8Encoding]::new($false))

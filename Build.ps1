@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$files = @('manifest.json','research.js','panel.js','content.js','service-worker.js','sidepanel.html','README.md','alibaba-bridge.ps1','qwen-bridge.ps1','Start-Alibaba-Bridge.cmd','Start-Qwen-Bridge.cmd')
+$files = @('manifest.json','research.js','panel.js','page-scan.js','content.js','service-worker.js','sidepanel.html','cloud-login.html','cloud-auth.js','README.md','alibaba-bridge.ps1','qwen-bridge.ps1','Start-Alibaba-Bridge.cmd','Start-Qwen-Bridge.cmd')
 foreach ($file in $files) { if (-not (Test-Path -LiteralPath (Join-Path $root $file))) { throw "Missing: $file" } }
 $errors = $null; $tokens = $null
 [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'alibaba-bridge.ps1'),[ref]$tokens,[ref]$errors)

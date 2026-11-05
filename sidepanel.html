@@ -18,10 +18,10 @@
   <div class="notice"><b>Riset per kata kunci.</b> Contoh: cari “PI 100 kartonan”, lalu kumpulkan hasil Shopee yang terlihat. Anda tandai listing yang benar-benar produk, variasi, dan jumlah isi yang sama agar rentang harga tidak tercampur.</div>
   <div class="flow-guide" aria-label="Alur utama riset"><strong>Alur utama</strong><span class="flow-step">1 Cari & ambil</span><span class="flow-arrow">›</span><span class="flow-step">2 Pilih listing</span><span class="flow-arrow">›</span><span class="flow-step">3 Sebaran harga</span></div>
   <section class="card">
-    <h2>1 · Cari produk & ambil data</h2><p class="sub">Masukkan kata kunci → klik Cari di Shopee → setelah hasil terbuka, klik Ambil hasil yang terlihat.</p>
+    <h2>1 · Cari produk & ambil data</h2><p class="sub">Cari produk, lalu ambil satu halaman penuh. Halaman akan discroll bertahap, tanpa pindah halaman. Biarkan tab Shopee tetap aktif sampai selesai. Maksimal 60 detik, 45 langkah, atau 150 listing; hasil parsial diberi status.</p>
     <div class="field"><label for="marketKeyword">Kata kunci produk</label><input id="marketKeyword" placeholder="Contoh: PI 100 kartonan"></div>
 
-    <div class="actions"><button class="btn primary" id="openSearch">Cari di Shopee</button><button class="btn" id="captureResults">Ambil hasil yang terlihat</button></div>
+    <div class="actions"><button class="btn primary" id="openSearch">Cari di Shopee</button><button class="btn" id="captureResults">Ambil satu halaman penuh</button><button class="btn" id="cancelCapture" disabled>Batalkan</button></div>
     <div class="status" id="captureStatus" aria-live="polite"></div>
 
   </section>
@@ -29,22 +29,29 @@
     <h2>2 · Listing hasil riset</h2>
     <p class="sub">Daftar menampilkan listing dengan total terjual ≥500, prioritas ≥1.000. Klik Pilih semua untuk memasukkan seluruh daftar ke statistik; batal pilih listing yang tidak sesuai.</p>
     <div class="actions"><button class="btn primary" id="includeAll">Pilih semua</button><button class="btn" id="excludeAll">Batal pilih semua</button><button class="btn" id="clearCurrent">Hapus hasil kata kunci ini</button></div>
+    <div id="listingCounts" class="hint" aria-live="polite"></div>
+    <div id="listingReason" class="hint"></div>
     <div id="marketList" class="product-list"></div>
     <div id="emptyList" class="empty">Belum ada hasil. Cari produk di Shopee, lalu klik “Ambil hasil yang terlihat”.</div>
   </section>
   <section class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>3 · Sebaran harga listing</h2><span id="sampleBadge" class="tag warn">0 sampel cocok</span></div>
-    <p class="sub">Harga langsung dari semua listing yang dipilih pada langkah 2, tanpa konversi satuan. Rentang umum P25–P75 adalah 50% tengah sampel; mean, median, rentang penuh, dan histogram melengkapi gambaran pasar.</p>
+    <p class="sub">Harga listing terpilih, tanpa konversi satuan. Outlier di luar Q1 − 1,5×IQR sampai Q3 + 1,5×IQR dikeluarkan otomatis dari statistik dan simulasi profit (minimal 5 listing, IQR harus lebih dari nol). P25–P75 adalah 50% tengah sampel setelah filter; data asli tetap tersimpan.</p>
     <div class="stats">
       <div class="stat primary-stat"><span>Rentang umum (P25–P75)</span><b id="typicalRange">—</b></div>
       <div class="stat"><span>Rata-rata harga</span><b id="meanPrice">—</b></div>
       <div class="stat"><span>Median</span><b id="medianPrice">—</b></div>
-      <div class="stat"><span>Rentang semua sampel</span><b id="fullRange">—</b></div>
+      <div class="stat"><span>Rentang sampel setelah filter</span><b id="fullRange">—</b></div>
     </div>
     <div class="chart" id="distribution" aria-label="Histogram harga"></div>
     <div class="hint" id="distributionNote">Belum ada listing yang ditandai cocok. Sampel kecil atau tidak representatif bisa menggeser hasil.</div>
   </section>
-  <details class="card" id="aiAnalysisSection">
+  <section class="card">
+    <h2>AI cloud · tahap login</h2>
+    <p class="sub">Backend Supabase tersedia. Periksa login dan izin akun dahulu; analisis ulasan dan kuota gratis belum diaktifkan. Riset harga tetap berjalan lokal.</p>
+    <button class="btn" id="openCloudLogin">Buka login cloud</button>
+  </section>
+  <details class="card" id="aiAnalysisSection" hidden>
     <summary>Analisis AI opsional · Alibaba Model Studio</summary>
     <p class="sub">AI memberi ringkasan pola dan tema dari sampel; average/median/sebaran tetap dihitung lokal. Sebelum analisis, hanya kata kunci, listing/variasi/isi, statistik harga, dan cuplikan ulasan terpilih yang dikirim. HPP, fee, voucher, dan harga toko sendiri tidak dikirim. Perlu kuota gratis terverifikasi; tidak ada fallback billing berbayar.</p>
     <div class="hint">Cara pakai: ambil listing, tandai sampel yang sebanding (atau ambil ulasan), tekan “Periksa koneksi & daftar model”, pilih model, lalu tekan “Analisis sampel” dan setujui konfirmasi. Jika tombol abu-abu, koneksi atau kuota gratis belum lolos. Jangan aktifkan billing berbayar.</div>

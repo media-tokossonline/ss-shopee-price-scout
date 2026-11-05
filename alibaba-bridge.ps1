@@ -159,6 +159,24 @@ function Get-SafePayload($Payload) {
   }
 }
 
+function Resolve-BridgeOrigin($Request) {
+  $origin = [string]$Request.Headers['Origin']
+  if (-not [string]::IsNullOrWhiteSpace($origin)) {
+    if ($origin -notmatch $OriginPattern) { return $null }
+    return $origin
+  }
+
+  # Chromium omits Origin for extension-page fetches; require its runtime ID and browser fetch metadata.
+  $extensionId = [string]$Request.QueryString['extensionId']
+  if ($extensionId -notmatch '^[a-p]{32}$') { return $null }
+  if ([string]$Request.Headers['Sec-Fetch-Site'] -ne 'none' -or
+      [string]$Request.Headers['Sec-Fetch-Mode'] -ne 'cors' -or
+      [string]$Request.Headers['Sec-Fetch-Dest'] -ne 'empty') { return $null }
+  $candidate = 'chrome-extension://' + $extensionId
+  if ($candidate -notmatch $OriginPattern) { return $null }
+  return $candidate
+}
+
 try {
   $Listener = New-Object System.Net.HttpListener
   $Listener.Prefixes.Add(('http://127.0.0.1:' + $Port + '/'))
@@ -172,8 +190,8 @@ try {
   while ($Listener.IsListening) {
     $context = $Listener.GetContext()
     $request = $context.Request
-    $origin = [string]$request.Headers['Origin']
-    if ($origin -notmatch $OriginPattern) {
+    $origin = Resolve-BridgeOrigin $request
+    if ([string]::IsNullOrWhiteSpace($origin)) {
       Send-Json $context 403 @{ ok = $false; error = 'Origin ekstensi tidak diizinkan.' }
       continue
     }
